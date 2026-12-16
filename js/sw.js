@@ -145,6 +145,7 @@
     renderVersion();
     askSwVersion();
   });
-  if (document.readyState === "complete") register();
-  else window.addEventListener("load", register);
+  // التسجيل مبكرًا حتى يبدأ تحميل الملفات للعمل دون إنترنت مع تحميل الصفحة نفسها
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", register);
+  else register();
 })();

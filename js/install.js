@@ -115,12 +115,16 @@ function hideBootSplash() {
   setTimeout(() => { el.hidden = true; }, 420);
 }
 
-function paintBoot(progress) {
+function paintBoot(progress, file) {
   const bar = bootEl("bootBar");
   const label = bootEl("bootLabel");
   const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
   if (bar) bar.style.width = pct + "%";
-  if (label) label.textContent = pct < 100 ? "جارٍ تجهيز المصحف للعمل دون إنترنت… " + pct + "%" : "التطبيق جاهز للعمل دون إنترنت";
+  if (label) {
+    label.textContent = pct < 100
+      ? "جارٍ تجهيز المصحف للعمل دون إنترنت… " + pct + "%" + (file ? " · " + file : "")
+      : "التطبيق جاهز للعمل دون إنترنت";
+  }
   const track = bootEl("bootTrack");
   if (track) track.setAttribute("aria-valuenow", String(pct));
 }
@@ -137,22 +141,6 @@ function bootFailed(message) {
   if (splash) splash.dataset.state = "failed";
 }
 
-function retryBoot() {
-  const retry = bootEl("bootRetry");
-  if (retry) retry.hidden = true;
-  const splash = bootEl("bootSplash");
-  if (splash) splash.dataset.state = "loading";
-  paintBoot(0);
-  BOOT.failed = false;
-  if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-    navigator.serviceWorker.controller.postMessage({ type: "RETRY_PRECACHE" });
-  } else if (navigator.serviceWorker) {
-    navigator.serviceWorker.getRegistration().then(reg => reg && reg.update());
-  } else {
-    bootFailed("المتصفح لا يدعم العمل دون إنترنت هنا");
-  }
-}
-
 function offlineReady() {
   try { return localStorage.getItem("offline_ready") === "1"; } catch (e) { return false; }
 }
@@ -161,48 +149,135 @@ function markOfflineReady() {
   try { localStorage.setItem("offline_ready", "1"); } catch (e) { }
 }
 
+// قائمة ملفات التطبيق واسم الكاش من عامل الخدمة نفسه (مصدر واحد للحقيقة)
+function shellFromWorker() {
+  return new Promise((resolve, reject) => {
+    const sw = navigator.serviceWorker.controller || (navigator.serviceWorker.ready && null);
+    if (!sw) { reject(new Error("no-controller")); return; }
+    const ch = new MessageChannel();
+    let settled = false;
+    ch.port1.onmessage = e => { settled = true; resolve(e.data || {}); };
+    setTimeout(() => { if (!settled) reject(new Error("shell-timeout")); }, 4000);
+    try { sw.postMessage({ type: "GET_SHELL" }, [ch.port2]); } catch (e) { reject(e); }
+  });
+}
+
+window.OFFLINE_MANIFEST = window.OFFLINE_MANIFEST || [];
+const OFFLINE_MANIFEST = [
+  'index.html',
+  'style.css',
+  'atelier.css',
+  'palette.css',
+  'theme.css',
+  'icon.png',
+  'manifest.json',
+  'favicon.svg',
+  'favicon-32.png',
+  'icon-192.png',
+  'icon-512.png',
+  'apple-touch-icon.png',
+  'js/adhkar.js',
+  'js/adhkar_data.js',
+  'js/accent.js',
+  'js/calendar.js',
+  'js/data.js',
+  'js/cities_data.js',
+  'js/authorities.js',
+  'js/daily_ayah.js',
+  'js/location_picker.js',
+  'js/motion.js',
+  'js/sw.js',
+  'js/version.js',
+  'js/navigation.js',
+  'js/prayers.js',
+  'js/qibla.js',
+  'js/quran.js',
+  'js/quran_data.js',
+  'js/install.js',
+  'js/audio_store.js',
+  'js/quran-uthmani.js',
+  'js/radio.js',
+  'js/settings.js',
+  'js/state.js',
+  'js/tasbih.js',
+  'vendor/anime.min.js',
+  'vendor/icons.css',
+  'vendor/fa-solid-900.woff2',
+  'vendor/fa-regular-400.woff2',
+  'vendor/noto-sans-arabic-arabic-wght-normal.woff2',
+  'vendor/noto-sans-arabic-latin-wght-normal.woff2',
+  'vendor/amiri-quran-arabic-400-normal.woff2',
+  'vendor/KOOkies-Regular.otf',
+  'vendor/courtyard.svg'
+];
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// كاش التطبيق الحالي (نفس النسخة التي يملؤها عامل الخدمة)
+async function appCache() {
+  const keys = await caches.keys();
+  const key = keys.filter(k => k.startsWith("etijah:")).sort().pop();
+  return key ? caches.open(key) : null;
+}
+
+async function countCached(cache, urls) {
+  let have = 0;
+  for (const url of urls) {
+    if (await cache.match(url)) have++;
+  }
+  return have;
+}
+
+// عدّاد ملفات حقيقي: نقرأ الكاش بينما يمتلئ، بلا كتابة ولا تحميل من الصفحة
+async function runBoot() {
+  const urls = OFFLINE_MANIFEST.map(p => new URL(p, location.href).href);
+  let last = -1;
+  let stalled = 0;
+  const started = Date.now();
+  while (true) {
+    const cache = await appCache();
+    const have = cache ? await countCached(cache, urls) : 0;
+    if (have !== last) { last = have; stalled = 0; } else { stalled++; }
+    paintBoot(have / urls.length, have < urls.length ? "(" + have + " من " + urls.length + " ملفًا)" : "");
+    if (have >= urls.length) {
+      BOOT.finished = true;
+      paintBoot(1);
+      markOfflineReady();
+      setTimeout(hideBootSplash, 500);
+      return;
+    }
+    if (Date.now() - started > 120000 || stalled > 240) {
+      bootFailed("تعذّر إكمال التحميل — تحقّق من الاتصال ثم أعد المحاولة");
+      return;
+    }
+    await sleep(400);
+  }
+}
+
+function retryBoot() {
+  if (typeof window.__bootLoop === 'function') { window.__bootLoop(); return; }
+  const retry = bootEl("bootRetry");
+  if (retry) retry.hidden = true;
+  const splash = bootEl("bootSplash");
+  if (splash) splash.dataset.state = "loading";
+  BOOT.failed = false;
+  paintBoot(0);
+  runBoot();
+}
+
 function initBoot() {
   if (!("serviceWorker" in navigator)) return;
   if (offlineReady()) { hideBootSplash(); return; }
   showBootSplash();
   paintBoot(0);
-  navigator.serviceWorker.addEventListener("message", event => {
-    const data = event.data || {};
-    if (data.type === "install-progress") {
-      BOOT.done = data.done || 0;
-      BOOT.total = data.total || 0;
-      paintBoot(BOOT.total ? BOOT.done / BOOT.total : 0);
-    } else if (data.type === "install-complete") {
-      BOOT.finished = true;
-      paintBoot(1);
-      markOfflineReady();
-      setTimeout(hideBootSplash, 700);
-    } else if (data.type === "install-failed") {
-      bootFailed("تعذّر تحميل بعض الملفات — تحقّق من الاتصال ثم أعد المحاولة");
-    }
-  });
-  // تقدّم حقيقي: نسأل العامل كم ملفًا صار في الكاش كل ٤٠٠ مللي
-  const ask = () => {
-    if (BOOT.finished || BOOT.failed) return;
-    if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "PRECACHE_STATUS" });
-  };
-  if (navigator.serviceWorker.controller) ask();
-  else navigator.serviceWorker.addEventListener("controllerchange", ask);
-  const timer = setInterval(() => {
-    if (BOOT.finished || BOOT.failed) { clearInterval(timer); return; }
-    ask();
-  }, 350);
-  // شبكة أمان: لا تبقى الشاشة معلّقة إن لم يصل أي حدث (كاش مكتمل مسبقًا)
-  setTimeout(() => {
-    if (!BOOT.finished && !BOOT.failed) {
-      const pct = BOOT.total ? BOOT.done / BOOT.total : 0;
-      if (pct >= 1) { markOfflineReady(); hideBootSplash(); }
-      else if (!navigator.onLine) bootFailed("لا يوجد اتصال — لا يمكن تجهيز النسخة دون إنترنت الآن");
-    }
-  }, 20000);
+  runBoot();
 }
+
+// شاشة التحميل تبدأ مع أول رسم لا بعد اكتمال كل الملفات، حتى يتحرّك العدّاد أمام المستخدم
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { try { initBoot(); } catch (e) { } });
+else { try { initBoot(); } catch (e) { } }
 
 window.addEventListener("load", () => {
   try { initInstall(); } catch (e) { }
-  try { initBoot(); } catch (e) { }
+  try { if (!BOOT.finished && !BOOT.failed && !offlineReady()) initBoot(); } catch (e) { }
 });

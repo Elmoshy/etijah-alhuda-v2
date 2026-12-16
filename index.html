@@ -23,6 +23,9 @@
   <script>
     // النسخة العاملة دون إنترنت: لا شاشة تحميل لمن أكملها سابقًا
     try { if (localStorage.getItem("offline_ready") === "1") document.documentElement.classList.add("offline-ready"); } catch (e) { }
+    // ملفات التطبيق المطلوبة للعمل دون إنترنت (نفس قائمة عامل الخدمة)
+    window.OFFLINE_MANIFEST = ["index.html", "style.css", "atelier.css", "palette.css", "theme.css", "icon.png", "manifest.json", "favicon.svg", "favicon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "js/adhkar.js", "js/adhkar_data.js", "js/accent.js", "js/calendar.js", "js/data.js", "js/cities_data.js", "js/authorities.js", "js/daily_ayah.js", "js/location_picker.js", "js/motion.js", "js/sw.js", "js/version.js", "js/navigation.js", "js/prayers.js", "js/qibla.js", "js/quran.js", "js/quran_data.js", "js/install.js", "js/audio_store.js", "js/quran-uthmani.js", "js/radio.js", "js/settings.js", "js/state.js", "js/tasbih.js", "vendor/anime.min.js", "vendor/icons.css", "vendor/fa-solid-900.woff2", "vendor/fa-regular-400.woff2", "vendor/noto-sans-arabic-arabic-wght-normal.woff2", "vendor/noto-sans-arabic-latin-wght-normal.woff2", "vendor/amiri-quran-arabic-400-normal.woff2", "vendor/KOOkies-Regular.otf", "vendor/courtyard.svg"];
+
   </script>
   <script>
     // تطبيق لون التمييز المحفوظ قبل رسم الصفحة حتى لا يظهر اللون الافتراضي أولًا
@@ -49,6 +52,84 @@
       <button type="button" class="boot-retry" id="bootRetry" onclick="retryBoot()" hidden>إعادة المحاولة</button>
     </div>
   </div>
+  <script>
+    // عدّاد التحميل الأولى: يبدأ فورًا قبل الملفات الثقيلة، ويقرأ الكاش الحقيقي
+    (function () {
+      var splash = document.getElementById("bootSplash");
+      if (!splash) return;
+      var bar = document.getElementById("bootBar");
+      var label = document.getElementById("bootLabel");
+      var track = document.getElementById("bootTrack");
+      var retry = document.getElementById("bootRetry");
+      var BOOTING = { done: false, failed: false, running: false };
+      function ready() { try { return localStorage.getItem("offline_ready") === "1"; } catch (e) { return false; } }
+      function paint(pct, extra) {
+        if (bar) bar.style.width = pct + "%";
+        if (track) track.setAttribute("aria-valuenow", String(pct));
+        if (label) label.textContent = pct >= 100 ? "التطبيق جاهز للعمل دون إنترنت"
+          : "جارٍ تجهيز المصحف للعمل دون إنترنت… " + pct + "%" + (extra ? " · " + extra : "");
+      }
+      function manifest() {
+        var list = (window.OFFLINE_MANIFEST || []);
+        return list.map(function (p) { return new URL(p, location.href).href; });
+      }
+      async function cacheName() {
+        var keys = await caches.keys();
+        var mine = keys.filter(function (k) { return k.indexOf("etijah:") === 0; });
+        mine.sort();
+        return mine[mine.length - 1] || null;
+      }
+      function hide() {
+        document.documentElement.classList.add("offline-ready");
+        document.body.classList.remove("booting");
+        splash.classList.add("done");
+        setTimeout(function () { splash.hidden = true; }, 420);
+      }
+      function fail(msg) {
+        BOOTING.failed = true;
+        if (label) label.textContent = msg;
+        if (retry) retry.hidden = false;
+        if (bar) bar.style.width = "0%";
+        splash.dataset.state = "failed";
+      }
+      async function loop() {
+        if (BOOTING.running) return;
+        BOOTING.running = true;
+        if (retry) retry.hidden = true;
+        splash.dataset.state = "loading";
+        var urls = manifest();
+        if (!urls.length) { BOOTING.running = false; return; }
+        var last = -1, stalled = 0, started = Date.now();
+        while (true) {
+          var name = await cacheName();
+          var cache = name ? await caches.open(name) : null;
+          var have = 0;
+          if (cache) for (var i = 0; i < urls.length; i++) { if (await cache.match(urls[i])) have++; }
+          if (have !== last) { last = have; stalled = 0; } else { stalled++; }
+          paint(Math.round((have / urls.length) * 100), have < urls.length ? have + " من " + urls.length + " ملفًا" : "");
+          if (have >= urls.length) {
+            BOOTING.done = true;
+            try { localStorage.setItem("offline_ready", "1"); } catch (e) { }
+            paint(100);
+            setTimeout(hide, 450);
+            BOOTING.running = false;
+            return;
+          }
+          if (Date.now() - started > 120000 || stalled > 240) {
+            fail("تعذّر إكمال التحميل — تحقّق من الاتصال ثم أعد المحاولة");
+            BOOTING.running = false;
+            return;
+          }
+          await new Promise(function (r) { setTimeout(r, 350); });
+        }
+      }
+      window.__bootLoop = loop;
+      window.__bootState = BOOTING;
+      if (ready()) { splash.hidden = true; document.documentElement.classList.add("offline-ready"); return; }
+      document.body.classList.add("booting");
+      loop();
+    })();
+  </script>
 
   <!-- ═══ TOPBAR ═══ -->
   <header class="topbar">
@@ -532,6 +613,7 @@
   <script src="js/cities_data.js"></script>
   <script src="js/authorities.js"></script>
   <script src="js/audio_store.js" defer></script>
+  <script>window.OFFLINE_MANIFEST = window.OFFLINE_MANIFEST || [];</script>
   <script src="js/install.js" defer></script>
   <script src="js/daily_ayah.js"></script>
   <script src="js/quran_data.js"></script>

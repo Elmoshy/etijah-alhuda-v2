@@ -96,6 +96,9 @@ self.addEventListener('message', event => {
       else await broadcast({ type: 'install-failed', failed: result.failed, total: result.total });
     })());
   }
+  if (data.type === 'GET_SHELL' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ cache: CACHE, shell: SHELL.map(p => new URL(p, ROOT).href) });
+  }
   if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
     event.ports[0].postMessage({ version: CACHE.replace(CACHE_PREFIX, ''), cache: CACHE });
   }
