@@ -1,7 +1,7 @@
 // Deploy the same-origin app shell as one unit. Prayer lookups and streams remain online services.
 const ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = `etijah:${ROOT.pathname}:`;
-const CACHE = CACHE_PREFIX + '9.0.0';
+const CACHE = CACHE_PREFIX + '9.0.1';
 const SHELL = [
   'index.html', 'style.css', 'atelier.css', 'icon.png', 'manifest.json',
   'js/adhkar.js', 'js/adhkar_data.js', 'js/calendar.js', 'js/data.js', 'js/motion.js',
@@ -9,7 +9,7 @@ const SHELL = [
   'js/quran-uthmani.js', 'js/radio.js', 'js/settings.js', 'js/state.js', 'js/tasbih.js',
   'vendor/anime.min.js', 'vendor/icons.css', 'vendor/fa-solid-900.woff2', 'vendor/fa-regular-400.woff2',
   'vendor/noto-sans-arabic-arabic-wght-normal.woff2', 'vendor/noto-sans-arabic-latin-wght-normal.woff2',
-  'vendor/amiri-quran-arabic-400-normal.woff2', 'vendor/courtyard.svg'
+  'vendor/amiri-quran-arabic-400-normal.woff2', 'vendor/KOOkies-Regular.otf', 'vendor/courtyard.svg'
 ];
 const shellIndex = new Set(SHELL.map(path => new URL(path, ROOT).href));
 const indexURL = new URL('index.html', ROOT).href;

@@ -1,11 +1,13 @@
+@font-face{font-family:'KO Okies';src:url('vendor/KOOkies-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 /* Etijah Alhuda | Courtyard / vellum design system */
 @font-face{font-family:Huda Sans;src:url(vendor/noto-sans-arabic-arabic-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+200C-200E,U+2010,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Huda Sans;src:url(vendor/noto-sans-arabic-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
 @font-face{font-family:Huda Quran;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 body,body.light{--bg:#f2efe7;--sf:#fffdf7;--sf2:#e8efe7;--sf3:#dde8de;--sf4:#ceddd2;--tx:#17352e;--tx2:#40574f;--tx3:#536961;--ac:#236750;--ac2:#195340;--ac3:#123c36;--ac4:#dfebe2;--bd:#d8dfd3;--gr:#277249;--rd:#a23b41;--pr:#184d3e;--paper:#fff7e5;--paper-ink:#23281e;--paper-line:#b39665;--paper-tint:#e7d5ad;--sh:0 22px 52px #1a49321c;--sh2:0 5px 14px #1d5a3e16;--sh3:0 5px 15px #182c2210;color-scheme:light}
 body.dark{--bg:#15211e;--sf:#202e28;--sf2:#293a31;--sf3:#31473a;--sf4:#42584a;--tx:#f1f5e9;--tx2:#cedace;--tx3:#bcc8bd;--ac:#b9dbb9;--ac2:#9dcba4;--ac3:#e0ead8;--ac4:#31473a;--bd:#41544a;--gr:#a3d6af;--rd:#f9a6a8;--pr:#184d3e;--paper:#253129;--paper-ink:#f1ecda;--paper-line:#a89265;--paper-tint:#594b34;--sh:0 22px 52px #0005;--sh2:0 5px 14px #0003;--sh3:0 5px 15px #0002;color-scheme:dark}
-body{--ff:'Huda Sans',Tahoma,sans-serif;--qf:'Huda Quran','Times New Roman',serif;--qf-ui:var(--qf);--top:72px;--bot:70px;--rail:208px;--r:13px;--r2:20px;--r3:26px;line-height:1.55; min-block-size:100dvh}
+body{--ff:'Huda Sans',Tahoma,sans-serif;--heading-font:'KO Okies','Huda Sans',Tahoma,sans-serif;--qf:'Huda Quran','Times New Roman',serif;--qf-ui:var(--qf);--top:72px;--bot:70px;--rail:208px;--r:13px;--r2:20px;--r3:26px;line-height:1.55; min-block-size:100dvh}
 html,body{height:auto;overflow-x:clip}
+.t-title,h1,h2,h3,h4,h5,h6,.section-title,.reader-title{font-family:var(--heading-font)}
 button,input,select{font:inherit}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ac2);outline-offset:3px}
 [hidden]{display:none!important}.page.active{display:block}.main{max-width:1140px;width:100%;min-height:100dvh;overflow:visible;padding:calc(var(--top) + 30px) 30px calc(var(--bot) + 30px)}
 .topbar{height:var(--top);padding-inline:clamp(16px,4vw,42px);background:var(--sf);gap:14px;inset-inline:0}
