@@ -3,39 +3,30 @@
 // ════════════════════════════════════════════════════
 const PAGE_ORDER = ["home", "quran", "adhkar", "tasbih", "qibla", "calendar", "settings"];
 
-function nav(page, animClass = null) {
-  const activePg = document.querySelector(".page.active");
-  const actId = activePg ? activePg.id.replace('page-', '') : null;
-  const oldIdx = PAGE_ORDER.indexOf(actId);
-  const newIdx = PAGE_ORDER.indexOf(page);
-
-  if (!animClass && oldIdx !== -1 && newIdx !== -1) {
-    animClass = newIdx > oldIdx ? 'slide-left' : 'slide-right';
-  } else if (!animClass) {
-    animClass = 'fade';
-  }
-
-  document.querySelectorAll(".page").forEach(p => {
-    p.classList.remove("active", "slide-left", "slide-right", "fade");
+function nav(page) {
+  if (!PAGE_ORDER.includes(page)) return;
+  const target = document.getElementById(`page-${page}`);
+  if (target.classList.contains('active')) return;
+  const current = document.querySelector('.page.active');
+  const direction = Math.sign(PAGE_ORDER.indexOf(page) - PAGE_ORDER.indexOf(current?.id.slice(5)));
+  document.querySelectorAll('.page').forEach(section => {
+    section.hidden = section !== target;
+    section.classList.toggle('active', section === target);
   });
-  document.querySelectorAll(".ni").forEach(b => b.classList.remove("active"));
-
-  const pg = document.getElementById("page-" + page);
-  if (pg) {
-    // force reflow for animation restart
-    void pg.offsetWidth;
-    pg.classList.add("active", animClass);
-  }
-
-  const btn = document.getElementById("nav-" + page);
-  if (btn) btn.classList.add("active");
-
-  if (page === "quran") { initQuranPage(); }
-  if (page === "adhkar") { renderAdhkar(); }
-  if (page === "calendar") { renderCalendar(); renderCalInner(); }
-  if (page === "tasbih") { renderTasbihPresets(); }
-  if (page === "qibla") { renderTasbihPresets2(); }
-  if (page === "settings") { updateSettingsDate(); restoreDSTUI(); restoreAlarmUI(); restoreHijriDisplay(); }
+  document.querySelectorAll('.ni').forEach(button => {
+    const selected = button.id === `nav-${page}`;
+    button.classList.toggle('active', selected);
+    if (selected) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  document.body.dataset.screen = page;
+  window.scrollTo(0, 0);
+  if (page === 'quran') initQuranPage();
+  if (page === 'adhkar') renderAdhkar();
+  if (page === 'calendar') { renderCalendar(); renderCalInner(); }
+  if (page === 'tasbih') renderTasbihPresets();
+  if (page === 'settings') { updateSettingsDate(); restoreDSTUI(); restoreAlarmUI(); restoreHijriDisplay(); }
+  HudaMotion.page(target, direction);
 }
 
 // ════════════════════════════════════════════════════
@@ -70,7 +61,7 @@ document.addEventListener('touchend', e => {
     }
 
     // Quran Reader Swipe (Swipe Right to Go Back)
-    if (document.getElementById("qp-reader").style.display === "block") {
+    if (pgId === "quran" && document.getElementById("qp-reader").style.display === "block") {
       if (xDiff > 100) { closeReader(); return; }
       return; // prevent main nav swipe while in reader
     }
@@ -87,37 +78,11 @@ document.addEventListener('touchend', e => {
 }, { passive: true });
 
 // ════════════════════════════════════════════════════
-//  RIPPLE EFFECT
-// ════════════════════════════════════════════════════
-document.addEventListener('click', function (e) {
-  const btn = e.target.closest('button, .qibla-tab, .tab, .surah-card, .juz-card, .adhkar-cat-hdr, .tasbih-preset, .radio-station, .cal-tab, .audio-item');
-  if (!btn) return;
-
-  const rect = btn.getBoundingClientRect();
-  const circle = document.createElement('span');
-  const d = Math.max(btn.clientWidth, btn.clientHeight);
-
-  circle.style.width = circle.style.height = d + 'px';
-  circle.style.left = e.clientX - rect.left - d / 2 + 'px';
-  circle.style.top = e.clientY - rect.top - d / 2 + 'px';
-  circle.classList.add('ripple-span');
-
-  if (!btn.classList.contains('touch-ripple')) {
-    btn.classList.add('touch-ripple');
-  }
-
-  const existing = btn.querySelector('.ripple-span');
-  if (existing) existing.remove();
-
-  btn.appendChild(circle);
-  setTimeout(() => { if (circle.parentNode) circle.remove(); }, 600);
-});
-
-// ════════════════════════════════════════════════════
 //  THEME
 // ════════════════════════════════════════════════════
 function toggleTheme() {
   APP.theme = APP.theme === "dark" ? "light" : "dark";
-  document.body.className = APP.theme;
+  document.body.classList.toggle("light", APP.theme === "light");
+  document.body.classList.toggle("dark", APP.theme === "dark");
   localStorage.setItem("theme", APP.theme);
 }

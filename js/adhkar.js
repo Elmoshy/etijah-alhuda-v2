@@ -13,7 +13,7 @@ function renderAdhkar() {
   const wrap = document.getElementById("adhkarContent");
   if (wrap.dataset.loaded) return;
   wrap.dataset.loaded = "1";
-  wrap.innerHTML = `<div class="section-title"><i class="fa-solid fa-hands-praying"></i> الأذكار والأدعية</div>` +
+  wrap.innerHTML = `<header class="chapter-heading"><div><p class="eyebrow">ورد اليوم والليلة</p><h1>الأذكار والأدعية</h1><p>اختر مجموعة للبدء.</p></div><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></header>` +
     ADHKAR_CATS.map((cat, ci) => `
       <div class="adhkar-cat anim-item" style="animation-delay:${(ci % 10) * 0.05}s">
         <div class="adhkar-cat-hdr" onclick="toggleCat(${ci})">

@@ -2,14 +2,13 @@
 //  APP STATE
 // ════════════════════════════════════════════════════
 const APP = {
-  theme: localStorage.getItem("theme") || "dark",
+  theme: localStorage.getItem("theme") || "light",
   country: localStorage.getItem("country") || "",
   city: localStorage.getItem("city") || "",
   lat: parseFloat(localStorage.getItem("lat")) || null,
   lng: parseFloat(localStorage.getItem("lng")) || null,
   tz: localStorage.getItem("tz") || "",
   dst: localStorage.getItem("dst") === "1",
-  dhikrIdx: 0,
   currentPrayers: null,      // مواقيت اليوم (كائنات بلحظات مطلقة)
   prayerInstants: null,
   prayerDate: null,          // "YYYY-MM-DD" بتوقيت المدينة
@@ -29,11 +28,11 @@ const RADIO = { playing: false, audio: document.getElementById("radioAudio") };
 //  INIT
 // ════════════════════════════════════════════════════
 window.onload = () => {
-  document.body.className = APP.theme;
+  document.body.classList.toggle("light", APP.theme === "light");
+  document.body.classList.toggle("dark", APP.theme === "dark");
   updateDateTime();
   setInterval(updateDateTime, 1000);
   fillCountries();
-  renderDhikrCard();
   if (APP.country) restoreSelects();
   restoreDSTUI();
   restoreAlarmUI();
@@ -94,19 +93,40 @@ function updateCountdown() {
   if (!wrap || !timerEl || !nameEl) return;
 
   const next = nextPrayer();
+  const idle = document.getElementById('countdownIdle');
+  const hint = document.getElementById('countdownHint');
+  wrap.hidden = !next;
+  idle.hidden = !!next;
+  hint.textContent = APP.city ? 'العدّاد يظهر عند توفر موعد الصلاة القادمة' : 'اختر مدينتك لعرض الصلاة القادمة';
   if (!next) {
-    wrap.style.display = "none";
-    // انتهى وقت اليوم بدون مواقيت غد → نحاول جلبها
-    if (APP.prayerInstants && !APP.tomorrowFajr && !APP._tomorrowLoading && typeof loadTomorrow === "function") {
-      loadTomorrow();
-    }
+    if (APP.prayerInstants && !APP.tomorrowFajr && !APP._tomorrowLoading && typeof loadTomorrow === 'function') loadTomorrow();
     return;
   }
-
   const diff = Math.max(0, Math.floor((next.ts - Date.now()) / 1000));
-  wrap.style.display = "block";
-  const hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
-  timerEl.textContent = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
-  nameEl.textContent = next.tomorrow ? "فجر الغد" : next.name;
-  timerEl.classList.toggle("urgent", diff < 600);
+  const values = [Math.floor(diff / 3600), Math.floor(diff / 60) % 60, diff % 60].map(n => String(n).padStart(2, '0'));
+  if (timerEl.children.length !== 3) {
+    timerEl.replaceChildren();
+    values.forEach((_, i) => {
+      if (i) timerEl.append(':');
+      timerEl.append(document.createElement('span'));
+    });
+  }
+  const name = next.tomorrow ? 'فجر الغد' : next.name;
+  if (nameEl.textContent !== name) {
+    nameEl.textContent = name;
+    HudaMotion.timer(nameEl);
+  }
+  values.forEach((value, i) => {
+    const segment = timerEl.children[i];
+    if (segment.textContent !== value) {
+      segment.textContent = value;
+      HudaMotion.timer(segment);
+    }
+  });
+  timerEl.classList.toggle('urgent', diff < 600);
+  const key = next.key + (next.tomorrow ? '-tomorrow' : '');
+  if (APP._paintedPrayer !== key && APP.prayerInstants) {
+    APP._paintedPrayer = key;
+    renderPrayerCards(APP.prayerInstants);
+  }
 }

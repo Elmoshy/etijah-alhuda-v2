@@ -66,8 +66,10 @@ function fillCountries() {
     const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o);
   });
 }
-function onCountryChange() {
+let prayerRequestVersion = 0;
+function onCountryChange(resetCity = true) {
   const c = document.getElementById("countrySelect").value;
+  if (resetCity) resetPrayerLocation();
   APP.country = c; localStorage.setItem("country", c);
   const cSel = document.getElementById("citySelect");
   cSel.innerHTML = '<option value="">— المدينة —</option>';
@@ -78,7 +80,7 @@ function onCountryChange() {
 }
 function onCityChange() {
   const city = document.getElementById("citySelect").value;
-  if (!city) return;
+  if (!city) { resetPrayerLocation(); return; }
   APP.city = city;
   const coords = COUNTRIES[APP.country].cities[city];
   APP.lat = coords[0]; APP.lng = coords[1];
@@ -94,20 +96,30 @@ function onCityChange() {
   fetchPrayers();
 }
 function updateHeroLocation() {
-  const el = document.getElementById("heroLocation");
-  if (!el || !APP.city) return;
-  el.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" fill="var(--ac)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg> ${APP.city}، ${APP.country}`;
+  const el = document.getElementById('heroLocation');
+  const icon = document.createElement('i');
+  icon.className = 'fa-solid fa-location-dot';
+  icon.setAttribute('aria-hidden', 'true');
+  el.replaceChildren(icon, APP.city ? `${APP.city}، ${APP.country}` : 'لم تُحدَّد مدينة');
+}
+
+function resetPrayerLocation() {
+  prayerRequestVersion++;
+  APP.city = APP.tz = '';
+  APP.lat = APP.lng = null;
+  for (const key of ['city', 'tz', 'lat', 'lng']) localStorage.removeItem(key);
+  clearPrayerState();
+  updateHeroLocation();
+  document.getElementById('prayerTimes').innerHTML = '<div class="prayer-empty"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><strong>المواقيت حسب مدينتك</strong><p>اختر الدولة والمدينة لعرض أوقات الصلاة والعدّاد بتوقيت المدينة.</p></div></div>';
 }
 
 function restoreSelects() {
-  const cSel = document.getElementById("countrySelect");
+  const cSel = document.getElementById('countrySelect');
   cSel.value = APP.country;
-  onCountryChange();
-  setTimeout(() => {
-    document.getElementById("citySelect").value = APP.city;
-    if (APP.city) updateHeroLocation();
-    if (APP.lat && APP.lng) fetchPrayers();
-  }, 50);
+  onCountryChange(false);
+  document.getElementById('citySelect').value = APP.city;
+  updateHeroLocation();
+  if (APP.lat !== null && APP.lng !== null) fetchPrayers();
 }
 
 // Prayer icons SVG paths
@@ -141,15 +153,17 @@ function cacheKeyFor(y, m, d) {
 }
 
 async function requestTimings(y, m, d) {
+  const cacheKey = cacheKeyFor(y, m, d);
+  const fallbackTimezone = cityTimezone();
   const url = `https://api.aladhan.com/v1/timings/${pad2(d)}-${pad2(m)}-${y}` +
     `?latitude=${APP.lat}&longitude=${APP.lng}&method=${methodForCountry(APP.country)}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const json = await res.json();
   if (!json || json.code !== 200 || !json.data || !json.data.timings) throw new Error("bad payload");
-  const tz = (json.data.meta && json.data.meta.timezone) || cityTimezone();
+  const tz = (json.data.meta && json.data.meta.timezone) || fallbackTimezone;
   const out = { timings: json.data.timings, tz: tz };
-  try { localStorage.setItem(cacheKeyFor(y, m, d), JSON.stringify({ timings: out.timings, tz: tz, at: Date.now() })); } catch (e) { }
+  try { localStorage.setItem(cacheKey, JSON.stringify({ timings: out.timings, tz: tz, at: Date.now() })); } catch (e) { }
   return out;
 }
 
@@ -195,23 +209,28 @@ function renderPrayerCards(entries) {
   let nextIdx = entries.findIndex(p => p.key !== "sunrise" && p.ts > now);
   let nextIsTomorrow = false;
   if (nextIdx === -1 && APP.tomorrowFajr) { nextIdx = 0; nextIsTomorrow = true; } // بعد العشاء: فجر الغد
+  const current = entries[nextIdx];
+  APP._paintedPrayer = current ? current.key + (nextIsTomorrow ? "-tomorrow" : "") : "";
   wrap.innerHTML = `<div class="prayer-grid">${entries.map((p, i) => `
-      <div class="prayer-card anim-item ${i === nextIdx ? 'next-prayer' : ''}" style="animation-delay:${i * 0.05}s">
+      <div class="prayer-card ${i === nextIdx ? 'next-prayer' : ''}">
         <div class="p-icon"><i class="${PRAYER_FA_ICONS[p.key] || PRAYER_FA_ICONS.dhuhr}"></i></div>
         <div class="prayer-name">${p.name}</div>
         <div class="prayer-time">${fmtTime(p.time)}</div>
         ${i === nextIdx ? '<div class="next-badge">' + (nextIsTomorrow ? 'غدًا' : 'القادمة') + '</div>' : ''}
       </div>`).join("")}</div>`;
+  HudaMotion.prayers(wrap.querySelectorAll(".prayer-card"));
 }
 
 async function fetchPrayers() {
-  if (!APP.lat || !APP.lng) return;
+  if (APP.lat === null || APP.lng === null) return;
+  const generation = ++prayerRequestVersion;
   clearPrayerState();
   const wrap = document.getElementById("prayerTimes");
   wrap.innerHTML = '<div class="loader">جاري تحميل المواقيت...</div>';
   const nowParts = cityDateParts(Date.now(), cityTimezone());
   try {
     const data = await getTimings(nowParts.y, nowParts.m, nowParts.d);
+    if (generation !== prayerRequestVersion) return;
     APP.tz = data.tz || cityTimezone();
     localStorage.setItem("tz", APP.tz);
     const entries = buildPrayerEntries(data.timings, APP.tz, nowParts.y, nowParts.m, nowParts.d);
@@ -226,6 +245,7 @@ async function fetchPrayers() {
     // بعد العشاء لا توجد صلاة اليوم → نجلب مواقيت الغد لفجر الغد
     if (!entries.some(p => p.key !== "sunrise" && p.ts > Date.now())) await loadTomorrow();
   } catch (e) {
+    if (generation !== prayerRequestVersion) return;
     clearPrayerState();
     wrap.innerHTML = '<div class="error-msg">⚠️ تعذّر تحميل المواقيت — تحقق من الاتصال</div>';
   }
@@ -233,8 +253,9 @@ async function fetchPrayers() {
 
 // مواقيت الغد (تُجلب بعد العشاء وعند تغيّر اليوم)
 async function loadTomorrow() {
-  if (APP._tomorrowLoading) return;
-  if (!APP.lat || !APP.lng) return;
+  if (APP._tomorrowLoading || Date.now() < (APP._tomorrowRetryAt || 0)) return;
+  if (APP.lat === null || APP.lng === null) return;
+  const generation = prayerRequestVersion;
   APP._tomorrowLoading = true;
   const tz = cityTimezone();
   const nowParts = cityDateParts(Date.now(), tz);
@@ -242,6 +263,7 @@ async function loadTomorrow() {
   const ty = tomorrow.getUTCFullYear(), tm = tomorrow.getUTCMonth() + 1, td = tomorrow.getUTCDate();
   try {
     const data = await getTimings(ty, tm, td);
+    if (generation !== prayerRequestVersion) return;
     const entries = buildPrayerEntries(data.timings, data.tz || tz, ty, tm, td);
     const fajr = entries.find(p => p.key === "fajr");
     APP.tomorrowFajr = fajr ? { ts: fajr.ts, time: fajr.time } : null;
@@ -250,12 +272,14 @@ async function loadTomorrow() {
     scheduleAlarms();
     updateCountdown();
   } catch (e) {
+    if (generation !== prayerRequestVersion) return;
+    APP._tomorrowRetryAt = Date.now() + 60_000;
     APP.tomorrowFajr = null;
     APP.tomorrowEntries = null;
     scheduleAlarms();
     updateCountdown();
   } finally {
-    APP._tomorrowLoading = false;
+    if (generation === prayerRequestVersion) APP._tomorrowLoading = false;
   }
 }
 
@@ -277,10 +301,14 @@ function clearPrayerState() {
   APP.prayerDate = null;
   APP.tomorrowFajr = null;
   APP.tomorrowEntries = null;
+  APP._tomorrowLoading = false;
+  APP._tomorrowRetryAt = 0;
   APP.alarmQueue = [];
   if (APP.alarmTimer) { clearTimeout(APP.alarmTimer); APP.alarmTimer = null; }
   const wrap = document.getElementById("countdownWrap");
-  if (wrap) wrap.style.display = "none";
+  if (wrap) wrap.hidden = true;
+  document.getElementById("countdownIdle").hidden = false;
+  APP._paintedPrayer = "";
   const timerEl = document.getElementById("countdownTimer");
   if (timerEl) { timerEl.textContent = "--:--:--"; timerEl.classList.remove("urgent"); }
   const nameEl = document.getElementById("countdownName");
@@ -300,19 +328,3 @@ function fmtTime(t) {
 
 // ════════════════════════════════════════════════════
 //  DHIKR CARD
-// ════════════════════════════════════════════════════
-function renderDhikrCard() { showDhikr(APP.dhikrIdx); renderDots(); }
-function showDhikr(idx) {
-  const d = HOME_ADHKAR[idx];
-  document.getElementById("dcLabel").textContent = d.cat;
-  document.getElementById("dcText").textContent = d.text;
-  document.getElementById("dcSrc").innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z"/></svg> ${d.src}`;
-}
-function renderDots() {
-  document.getElementById("dcDots").innerHTML = HOME_ADHKAR.map((_, i) =>
-    `<span class="dot ${i === APP.dhikrIdx ? 'active' : ''}" onclick="goDhikr(${i})"></span>`
-  ).join("");
-}
-function nextDhikr() { APP.dhikrIdx = (APP.dhikrIdx + 1) % HOME_ADHKAR.length; showDhikr(APP.dhikrIdx); renderDots(); }
-function prevDhikr() { APP.dhikrIdx = (APP.dhikrIdx - 1 + HOME_ADHKAR.length) % HOME_ADHKAR.length; showDhikr(APP.dhikrIdx); renderDots(); }
-function goDhikr(i) { APP.dhikrIdx = i; showDhikr(i); renderDots(); }

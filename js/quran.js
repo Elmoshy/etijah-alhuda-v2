@@ -4,7 +4,7 @@ function initQuranPage() {
   if (document.getElementById("mushafUI").dataset.init) return;
   document.getElementById("mushafUI").dataset.init = "1";
   renderPageList(document.getElementById("mushafUI"));
-  renderSurahList(document.getElementById("qListArea"), false);
+  renderSurahList(document.getElementById("qListArea"));
   renderJuzList();
   renderAudioUI();
   updateGlobalBookmarkBtn();
@@ -37,89 +37,103 @@ function jumpToLastBookmark() {
   if (firstKey) {
     const parts = firstKey.split(':');
     if (parts[0] === 'p') {
-      loadPage(parseInt(parts[1]));
+      loadPage(parseInt(parts[1]), { surah: Number(parts[2]), ayah: Number(parts[3]) });
     } else {
       loadSurah(parseInt(parts[0]), parts[1] ? parseInt(parts[1]) : 1);
     }
   }
 }
-function renderSurahList(wrap, short) {
+function renderSurahList(wrap) {
   wrap.innerHTML = `<div class="mushaf-info">114 سورة</div>` +
-    SURAHS.map((s, i) => `
-      <div class="surah-card anim-item" style="animation-delay:${(i % 20) * 0.03}s" onclick="loadSurah(${s.n})">
+    SURAHS.map(s => `
+      <button type="button" class="surah-card" onclick="loadSurah(${s.n})">
         <div class="surah-num">${s.n}</div>
         <div class="surah-info">
           <div class="surah-name">${s.ar}</div>
           <div class="surah-meta">${s.type} · ${s.ayahs} آية</div>
         </div>
         <div class="surah-arrow"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></div>
-      </div>`).join("");
+      </button>`).join("");
 }
+const quranDigits = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 function renderPageList(wrap) {
-  let html = `<div class="mushaf-info">604 صفحة</div><div class="page-grid">`;
-  for (let i = 1; i <= 604; i++) {
-    html += `<div class="page-card anim-item" style="animation-delay:${(i % 20) * 0.02}s" onclick="loadPage(${i})">
-        صفحة ${i}
-      </div>`;
+  wrap.innerHTML = `<div class="page-finder">
+    <div><h2>افتح صفحة من المصحف</h2><p>اكتب رقم الصفحة من ١ إلى ٦٠٤، أو تصفّح الفهرس.</p></div>
+    <form id="pageFinder"><label for="pageNumber">رقم الصفحة</label><div class="page-field"><input id="pageNumber" type="number" inputmode="numeric" min="1" max="604" required placeholder="١"><button type="submit">افتح</button></div></form>
+  </div><div id="pageGroups" class="page-groups"></div>`;
+  wrap.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    loadPage(wrap.querySelector('input').valueAsNumber);
+  });
+  const groups = wrap.querySelector('#pageGroups');
+  for (let first = 1; first <= 604; first += 30) {
+    const last = Math.min(first + 29, 604);
+    const group = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = `الصفحات ${quranDigits.format(first)} إلى ${quranDigits.format(last)}`;
+    group.appendChild(summary);
+    group.addEventListener('toggle', () => {
+      if (!group.open || group.childElementCount > 1) return;
+      const grid = document.createElement('div');
+      grid.className = 'page-grid';
+      for (let n = first; n <= last; n++) {
+        const button = document.createElement('button');
+        button.className = 'page-card';
+        button.textContent = `صفحة ${quranDigits.format(n)}`;
+        button.addEventListener('click', () => loadPage(n));
+        grid.appendChild(button);
+      }
+      group.appendChild(grid);
+    });
+    groups.appendChild(group);
   }
-  html += `</div>`;
-  wrap.innerHTML = html;
 }
 function renderJuzList() {
-  document.getElementById("juzListArea").innerHTML = JUZS.map((j, i) => `
-    <div class="juz-card anim-item" style="animation-delay:${(i % 20) * 0.03}s" onclick="loadJuz(${j.n})">
+  document.getElementById("juzListArea").innerHTML = JUZS.map(j => `
+    <button type="button" class="juz-card" onclick="loadJuz(${j.n})">
       <div class="juz-num">${j.n}</div>
       <div class="juz-info">
         <div class="juz-name">${j.name}</div>
         <div class="juz-surahs">${j.surahs}</div>
       </div>
       <div class="juz-arrow"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></div>
-    </div>`).join("");
+    </button>`).join("");
 }
 
 // ════════════════════════════════════════════════════
 //  READER (text only — never HTML)
 // ════════════════════════════════════════════════════
 function readerAyahRow(opts) {
-  // opts: { text, num, rowId, bmkKey, onClickFn }
-  const fsize = localStorage.getItem('quran_fsize') || 24;
   const bookmarks = JSON.parse(localStorage.getItem('quran_bookmarks') || '{}');
-  const isBmk = bookmarks[opts.bmkKey] ? "bookmarked" : "";
-
-  const row = document.createElement("div");
-  row.className = "ayah-row " + isBmk;
+  const row = document.createElement('span');
+  row.className = 'ayah-row' + (bookmarks[opts.bmkKey] ? ' bookmarked' : '');
   row.id = opts.rowId;
-
-  const num = document.createElement("div");
-  num.className = "ayah-num";
-  num.textContent = String(opts.num);
-
-  const txt = document.createElement("div");
-  txt.className = "ayah-text";
-  txt.style.fontSize = fsize + "px";
-  // النص يُدرج كـ text دائمًا، لا HTML
-  txt.textContent = opts.text + " ﴿" + opts.num + "﴾";
-
-  const actions = document.createElement("div");
-  actions.className = "ayah-actions";
-  const btn = document.createElement("button");
-  btn.className = "ayah-btn";
-  btn.title = "علامة مرجعية";
-  const icon = document.createElement("i");
-  icon.className = isBmk ? "fa-solid fa-bookmark" : "fa-regular fa-bookmark";
-  icon.id = "bki-" + opts.rowId.replace(/^ayah-/, "");
-  btn.appendChild(icon);
-  btn.addEventListener("click", opts.onClickFn);
-  actions.appendChild(btn);
-
-  row.appendChild(num);
-  row.appendChild(txt);
-  row.appendChild(actions);
+  const text = document.createElement('span');
+  text.className = 'ayah-text';
+  text.textContent = opts.text;
+  const marker = document.createElement('button');
+  marker.type = 'button';
+  marker.className = 'ayah-marker';
+  marker.textContent = quranDigits.format(opts.num);
+  marker.setAttribute('aria-label', `علامة مرجعية للآية ${marker.textContent}`);
+  marker.addEventListener('click', opts.onClickFn);
+  row.append(text, ' ', marker, ' ');
   return row;
 }
-
+function makeReaderLeaf(wrap) {
+  const leaf = document.createElement('article');
+  leaf.className = 'mushaf-leaf';
+  wrap.appendChild(leaf);
+  return leaf;
+}
+function makeVerseFlow(leaf) {
+  const flow = document.createElement('p');
+  flow.className = 'verse-flow';
+  leaf.appendChild(flow);
+  return flow;
+}
 function readerSurahHeader(name) {
-  const h = document.createElement("div");
+  const h = document.createElement("h2");
   h.className = "surah-header-reader";
   h.textContent = name;
   return h;
@@ -165,18 +179,23 @@ function readerNavBtns(prevFn, prevLabel, nextFn, nextLabel) {
   return wrap;
 }
 
+let readerRevision = 0;
+let readerReturnFocus = null;
 function openReader(title) {
-  document.getElementById("qp-main").style.display = "none";
-  document.getElementById("qp-reader").style.display = "block";
-  document.getElementById("rdrTitle").textContent = title;
-  const wrap = document.getElementById("ayahWrap");
-  wrap.innerHTML = "";
+  if (document.getElementById('qp-reader').style.display === 'none') readerReturnFocus = document.activeElement;
+  document.getElementById('qp-main').style.display = 'none';
+  document.getElementById('qp-reader').style.display = 'block';
+  document.getElementById('rdrTitle').textContent = title;
+  const wrap = document.getElementById('ayahWrap');
+  wrap.replaceChildren();
+  wrap.style.setProperty('--reader-size', (Number(localStorage.getItem('quran_fsize')) || 32) + 'px');
+  readerScrollTop();
   return wrap;
 }
 
 // الصفحة قد تُمرَّر عبر body لا عبر window، فنضبط الاثنين
 function readerScrollTop() {
-  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { }
+  try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) { }
   if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
   if (document.body) document.body.scrollTop = 0;
   if (document.documentElement) document.documentElement.scrollTop = 0;
@@ -186,7 +205,8 @@ async function scrollToAyah(el) {
   if (!el) return;
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { }
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (!el.isConnected) return;
+  el.scrollIntoView({ behavior: "auto", block: "center" });
   highlightAyah(el);
   // تصحيح الموضع بعد استقرار الخطوط والتنسيق (قد يتغيّر الارتفاع بعد التحميل)
   setTimeout(() => {
@@ -201,31 +221,35 @@ async function scrollToAyah(el) {
 
 function highlightAyah(el) {
   if (!el) return;
-  el.style.transition = "background .4s";
-  el.style.background = "rgba(201,168,84,.16)";
-  setTimeout(() => { el.style.background = "transparent"; }, 2600);
+  el.classList.add('ayah-highlight');
+  setTimeout(() => el.classList.remove('ayah-highlight'), 2600);
 }
 
-async function loadPage(pNum) {
-  if (pNum < 1 || pNum > 604) return;
-  const wrap = openReader("صفحة " + pNum);
+async function loadPage(pNum, bookmark) {
+  if (!Number.isInteger(pNum) || pNum < 1 || pNum > 604) return;
+  const revision = ++readerRevision;
+  const wrap = openReader("صفحة " + quranDigits.format(pNum));
   wrap.appendChild(readerMessage("جاري تحميل الصفحة..."));
 
   try {
     await ensureQuranText();
+    if (revision !== readerRevision) return;
     const ayahs = quranPageAyahs(pNum);
     if (!ayahs.length) throw new Error("empty page");
 
-    wrap.innerHTML = "";
+    wrap.replaceChildren();
+    const leaf = makeReaderLeaf(wrap);
+    let flow;
     let lastSurah = -1;
     ayahs.forEach(a => {
       if (a.sNum !== lastSurah) {
-        wrap.appendChild(readerSurahHeader(a.sName));
-        if (a.n === 1 && a.sNum !== 1 && a.sNum !== 9) wrap.appendChild(readerBismillah());
+        leaf.appendChild(readerSurahHeader(a.sName));
+        if (a.n === 1 && a.sNum !== 1 && a.sNum !== 9) leaf.appendChild(readerBismillah());
+        flow = makeVerseFlow(leaf);
         lastSurah = a.sNum;
       }
       const rowId = `ayah-p-${pNum}-${a.sNum}-${a.n}`;
-      wrap.appendChild(readerAyahRow({
+      flow.appendChild(readerAyahRow({
         text: a.text,
         num: a.n,
         rowId: rowId,
@@ -238,63 +262,44 @@ async function loadPage(pNum) {
       pNum > 1 ? () => loadPage(pNum - 1) : null, "الصفحة السابقة",
       pNum < 604 ? () => loadPage(pNum + 1) : null, "الصفحة التالية"
     ));
-    readerScrollTop();
+    const target = bookmark && document.getElementById(`ayah-p-${pNum}-${bookmark.surah}-${bookmark.ayah}`);
+    if (target) scrollToAyah(target);
+    else { HudaMotion.reader(leaf); readerScrollTop(); }
 
   } catch (err) {
+    if (revision !== readerRevision) return;
     wrap.innerHTML = "";
     wrap.appendChild(readerMessage("⚠️ تعذّر عرض الصفحة", "error-msg"));
   }
 }
 
 function toggleBkPage(pNum, sId, aNum) {
-  let marks = JSON.parse(localStorage.getItem('quran_bookmarks') || '{}');
-  const key = `p:${pNum}:${sId}:${aNum}`;
-  const row = document.getElementById(`ayah-p-${pNum}-${sId}-${aNum}`);
-  const icon = document.getElementById(`bki-p-${pNum}-${sId}-${aNum}`);
-
-  if (marks[key]) {
-    delete marks[key];
-    if (row) row.classList.remove('bookmarked');
-    if (icon) icon.className = "fa-regular fa-bookmark";
-  } else {
-    // Clear old
-    Object.keys(marks).forEach(k => {
-      const parts = k.split(':');
-      let oldRow;
-      if (parts[0] === 'p') oldRow = document.getElementById(`ayah-p-${parts[1]}-${parts[2]}-${parts[3]}`);
-      else oldRow = document.getElementById(`ayah-${parts[0]}-${parts[1]}`);
-
-      if (oldRow) oldRow.classList.remove('bookmarked');
-      const allIcons = document.querySelectorAll('.ayah-btn i');
-      allIcons.forEach(i => i.className = "fa-regular fa-bookmark");
-    });
-    marks = {};
-    marks[key] = true;
-    if (row) row.classList.add('bookmarked');
-    if (icon) icon.className = "fa-solid fa-bookmark";
-  }
-  localStorage.setItem('quran_bookmarks', JSON.stringify(marks));
-  updateGlobalBookmarkBtn();
+  setReaderBookmark(`p:${pNum}:${sId}:${aNum}`, `ayah-p-${pNum}-${sId}-${aNum}`);
 }
 
 // loadSurah(id, startAyah) — startAyah يُستخدم للانتقال إلى جزء معيّن
 async function loadSurah(id, startAyah) {
   const s = SURAHS.find(x => x.n === id);
   if (!s) return;
+  const revision = ++readerRevision;
   const wrap = openReader(s.ar);
   wrap.appendChild(readerMessage("جاري تحميل السورة..."));
 
   try {
     await ensureQuranText();
+    if (revision !== readerRevision) return;
     const ayahs = quranSurahAyahs(id);
     if (!ayahs.length) throw new Error("no ayahs");
 
-    wrap.innerHTML = "";
-    if (id !== 1 && id !== 9) wrap.appendChild(readerBismillah());
+    wrap.replaceChildren();
+    const leaf = makeReaderLeaf(wrap);
+    leaf.appendChild(readerSurahHeader(s.ar));
+    if (id !== 1 && id !== 9) leaf.appendChild(readerBismillah());
+    const flow = makeVerseFlow(leaf);
 
     ayahs.forEach(a => {
       const rowId = `ayah-${id}-${a.n}`;
-      wrap.appendChild(readerAyahRow({
+      flow.appendChild(readerAyahRow({
         text: a.text,
         num: a.n,
         rowId: rowId,
@@ -309,15 +314,12 @@ async function loadSurah(id, startAyah) {
     ));
 
     const target = startAyah && startAyah > 1 ? document.getElementById(`ayah-${id}-${startAyah}`) : null;
-    if (target) {
-      setTimeout(() => scrollToAyah(target), 60);
-    } else {
-      setTimeout(readerScrollTop, 100);
-    }
+    if (target) scrollToAyah(target);
+    else { HudaMotion.reader(leaf); readerScrollTop(); }
 
   } catch (err) {
-    wrap.innerHTML = "";
-    if (id !== 1 && id !== 9) wrap.appendChild(readerBismillah());
+    if (revision !== readerRevision) return;
+    wrap.replaceChildren();
     wrap.appendChild(readerMessage("⚠️ تعذّر عرض السورة", "error-msg"));
   }
 }
@@ -330,45 +332,29 @@ function loadJuz(j) {
 }
 
 function toggleBk(sId, aNum) {
-  let marks = JSON.parse(localStorage.getItem('quran_bookmarks') || '{}');
-  const key = `${sId}:${aNum}`;
-  const row = document.getElementById(`ayah-${sId}-${aNum}`);
-  const icon = document.getElementById(`bki-${sId}-${aNum}`);
-
-  if (marks[key]) {
-    delete marks[key];
-    if (row) row.classList.remove('bookmarked');
-    if (icon) icon.className = "fa-regular fa-bookmark";
-  } else {
-    // Clear old bookmarks (Single Global Bookmark)
-    Object.keys(marks).forEach(m => {
-      const [oldSid, oldEnum] = m.split(':');
-      const oldRow = document.getElementById(`ayah-${oldSid}-${oldEnum}`);
-      const oldIcon = document.getElementById(`bki-${oldSid}-${oldEnum}`);
-      if (oldRow) oldRow.classList.remove('bookmarked');
-      if (oldIcon) oldIcon.className = "fa-regular fa-bookmark";
-    });
-    marks = {};
-    marks[key] = true;
-    if (row) row.classList.add('bookmarked');
-    if (icon) icon.className = "fa-solid fa-bookmark";
-  }
-  localStorage.setItem('quran_bookmarks', JSON.stringify(marks));
+  setReaderBookmark(`${sId}:${aNum}`, `ayah-${sId}-${aNum}`);
+}
+function setReaderBookmark(key, rowId) {
+  const marks = JSON.parse(localStorage.getItem('quran_bookmarks') || '{}');
+  const keep = !marks[key];
+  document.querySelectorAll('.ayah-row.bookmarked').forEach(row => row.classList.remove('bookmarked'));
+  document.getElementById(rowId)?.classList.toggle('bookmarked', keep);
+  localStorage.setItem('quran_bookmarks', JSON.stringify(keep ? { [key]: true } : {}));
   updateGlobalBookmarkBtn();
 }
-
 function closeReader() {
-  document.getElementById("qp-main").style.display = "block";
-  document.getElementById("qp-reader").style.display = "none";
+  readerRevision++;
+  document.getElementById('qp-main').style.display = 'block';
+  document.getElementById('qp-reader').style.display = 'none';
+  document.getElementById('ayahWrap').replaceChildren();
+  readerScrollTop();
+  readerReturnFocus?.focus({ preventScroll: true });
 }
-
 function changeFontSize(delta) {
-  let fsize = parseInt(localStorage.getItem('quran_fsize') || 24);
-  fsize += delta;
-  if (fsize < 16) fsize = 16;
-  if (fsize > 48) fsize = 48;
-  localStorage.setItem('quran_fsize', fsize);
-  document.querySelectorAll(".ayah-text").forEach(el => el.style.fontSize = fsize + "px");
+  const current = Number(localStorage.getItem('quran_fsize')) || 32;
+  const size = Math.min(48, Math.max(20, current + delta));
+  localStorage.setItem('quran_fsize', size);
+  document.getElementById('ayahWrap').style.setProperty('--reader-size', size + 'px');
 }
 function renderAudioUI() {
   const wrap = document.getElementById("audioQuranUI");

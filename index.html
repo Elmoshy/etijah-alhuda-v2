@@ -3,32 +3,30 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
   <title>اتجاه الهدى</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="vendor/icons.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="atelier.css">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#c9a84c">
+  <meta name="theme-color" content="#123c36">
   <meta name="description" content="اتجاه الهدى · مواقيت الصلاة، القرآن الكريم كاملًا دون إنترنت، الأذكار، السبحة، القبلة والتقويم الهجري.">
   <link rel="apple-touch-icon" href="icon.png">
 </head>
 
-<body class="dark">
+<body class="light" data-screen="home">
 
   <audio id="radioAudio" preload="none"></audio>
 
   <!-- ═══ TOPBAR ═══ -->
-  <div class="topbar">
+  <header class="topbar">
     <div class="t-brand">
       <div class="t-logo">
         <i class="fa-solid fa-mosque"></i>
       </div>
       <div>
-        <div class="t-title">ETIJAH ALHUDA</div>
-        <div class="t-sub">اتجاه الهدى</div>
+        <div class="t-title">اتجاه الهدى</div>
+        <div class="t-sub">رفيقك اليومي</div>
       </div>
     </div>
     <div class="t-center">
@@ -36,91 +34,70 @@
       <div class="t-hijri" id="hijriDisplay">—</div>
     </div>
     <div class="t-actions">
-      <button class="icon-btn radio-fab-btn" id="radioFab" onclick="toggleRadio()" title="راديو القرآن الكريم">
+      <button class="icon-btn radio-fab-btn" id="radioFab" onclick="toggleRadio()" title="راديو القرآن الكريم" aria-label="راديو القرآن الكريم">
         <span class="radio-dot" id="radioDot"></span>
         <span class="radio-waves" id="radioWaves">
           <span></span><span></span><span></span>
         </span>
         <i class="fa-solid fa-radio" id="radioFabIcon"></i>
       </button>
-      <button class="icon-btn" onclick="toggleTheme()" title="تغيير المظهر">
+      <button class="icon-btn" onclick="toggleTheme()" title="تغيير المظهر" aria-label="تغيير المظهر">
         <i class="fa-solid fa-circle-half-stroke" id="themeIcon"></i>
       </button>
     </div>
-  </div>
+  </header>
 
   <!-- ═══ MAIN ═══ -->
-  <div class="main">
+  <main class="main" id="appMain">
 
     <!-- ══ الرئيسية ══ -->
-    <div class="page active fade" id="page-home">
-      <div class="home-hero">
-        <div class="hero-geo"><svg viewBox="0 0 100 100">
-            <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="currentColor"
-              stroke-width="1" />
-            <polygon points="50,15 85,32.5 85,67.5 50,85 15,67.5 15,32.5" fill="none" stroke="currentColor"
-              stroke-width="0.5" />
-          </svg></div>
-        <div class="hero-time" id="heroTime">--:--</div>
-        <div class="hero-date-row">
-          <div class="hero-greg" id="heroGreg"></div>
-          <div class="hero-sep"></div>
-          <div class="hero-hijri" id="heroHijri"></div>
-        </div>
-        <div class="hero-location" id="heroLocation">
-          <i class="fa-solid fa-location-dot"></i>
-          اختر مدينتك
-        </div>
-      </div>
-
-      <div class="sel-row">
-        <select class="sel" id="countrySelect" onchange="onCountryChange()">
-          <option value="">— الدولة —</option>
-        </select>
-        <select class="sel" id="citySelect" onchange="onCityChange()">
-          <option value="">— المدينة —</option>
-        </select>
-      </div>
-
-      <div id="prayerTimes"></div>
-
-      <div class="countdown-wrap" id="countdownWrap" style="display:none">
-        <div class="countdown-card">
-          <div class="countdown-left">
-            <div class="countdown-label"><i class="fa-regular fa-clock"></i> الوقت المتبقي لـ</div>
-            <div class="countdown-prayer" id="countdownName">—</div>
+    <div class="page active" id="page-home">
+      <section class="welcome" aria-labelledby="homeTitle">
+        <div class="welcome-inner">
+          <div class="welcome-copy">
+            <p class="eyebrow"><span></span> ورد اليوم</p>
+            <h1 id="homeTitle">يومك مع الهدى</h1>
+            <div class="hero-date-row"><span id="heroHijri"></span><span class="date-divider" aria-hidden="true"></span><span id="heroGreg"></span></div>
+            <div class="hero-location" id="heroLocation"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> لم تُحدَّد مدينة</div>
           </div>
-          <div class="countdown-right">
-            <div class="countdown-timer" id="countdownTimer">--:--:--</div>
-            <div class="countdown-sub">ساعة : دقيقة : ثانية</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="dhikrCardWrap" style="padding:6px 14px 14px">
-        <div class="dhikr-card">
-          <div class="dhikr-header">
-            <div class="dhikr-icon-wrap">
-              <i class="fa-solid fa-star-and-crescent"></i>
+          <div class="home-status">
+            <div class="countdown-idle" id="countdownIdle">
+              <span>الساعة المحلية</span>
+              <strong id="heroTime">--:--</strong>
+              <small id="countdownHint">اختر مدينتك لعرض الصلاة القادمة</small>
             </div>
-            <div class="dhikr-badge" id="dcLabel">ذكر</div>
-          </div>
-          <div class="dhikr-text" id="dcText"></div>
-          <div class="dhikr-src" id="dcSrc">
-            <i class="fa-solid fa-book-open"></i>
-          </div>
-          <div class="dhikr-nav">
-            <button class="dhikr-btn" onclick="prevDhikr()"><i class="fa-solid fa-chevron-right"></i></button>
-            <div class="dhikr-dots" id="dcDots"></div>
-            <button class="dhikr-btn" onclick="nextDhikr()"><i class="fa-solid fa-chevron-left"></i></button>
+            <div id="countdownWrap" hidden>
+              <span>متبقٍ على صلاة</span>
+              <strong id="countdownName">—</strong>
+              <time class="countdown-timer" id="countdownTimer" dir="ltr">--:--:--</time>
+              <small>ساعة · دقيقة · ثانية</small>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="today-panel" aria-labelledby="prayerTitle">
+        <div class="section-top">
+          <div><p class="eyebrow">الصلوات الخمس والشروق</p><h2 id="prayerTitle">مواقيت الصلاة</h2></div>
+          <div class="city-fields">
+            <label>الدولة<select class="sel" id="countrySelect" onchange="onCountryChange()"><option value="">اختر الدولة</option></select></label>
+            <label>المدينة<select class="sel" id="citySelect" onchange="onCityChange()"><option value="">اختر المدينة</option></select></label>
+          </div>
+        </div>
+        <div id="prayerTimes" aria-live="polite"><div class="prayer-empty"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><strong>المواقيت حسب مدينتك</strong><p>اختر الدولة والمدينة لعرض أوقات الصلاة والعدّاد بتوقيت المدينة.</p></div></div></div>
+      </section>
+      <section class="quick-panel" aria-labelledby="quickTitle">
+        <div class="section-top"><div><p class="eyebrow">قراءة وعبادة</p><h2 id="quickTitle">ابدأ من هنا</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-tile" onclick="nav('quran')"><i class="fa-solid fa-book-quran" aria-hidden="true"></i><span><strong>المصحف</strong><small>قراءة القرآن دون إنترنت</small></span><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <button class="quick-tile" onclick="nav('adhkar')"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i><span><strong>الأذكار</strong><small>أذكار اليوم والليلة</small></span><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        </div>
+      </section>
     </div>
 
     <!-- ══ القرآن ══ -->
-    <div class="page" id="page-quran">
+    <div class="page" id="page-quran" hidden>
       <div id="qp-main">
+        <header class="chapter-heading quran-heading"><div><p class="eyebrow">٦٠٤ صفحة · ١١٤ سورة</p><h1>القرآن الكريم</h1><p>المصحف بالرسم العثماني، متاح دون اتصال بعد تحميل التطبيق.</p></div><i class="fa-solid fa-book-quran" aria-hidden="true"></i></header>
         <div class="tab-row">
           <button class="tab active" id="tab-mushaf" onclick="switchQT('mushaf')">
             <i class="fa-solid fa-book-quran"></i>
@@ -165,9 +142,9 @@
           </button>
           <div id="rdrTitle" class="reader-title"></div>
           <div class="fsize-ctrls">
-            <button class="f-btn" onclick="changeFontSize(2)" title="تكبير الخط"><i
+            <button class="f-btn" onclick="changeFontSize(2)" title="تكبير الخط" aria-label="تكبير الخط"><i
                 class="fa-solid fa-plus"></i></button>
-            <button class="f-btn" onclick="changeFontSize(-2)" title="تصغير الخط"><i
+            <button class="f-btn" onclick="changeFontSize(-2)" title="تصغير الخط" aria-label="تصغير الخط"><i
                 class="fa-solid fa-minus"></i></button>
           </div>
         </div>
@@ -176,82 +153,30 @@
     </div>
 
     <!-- ══ الأذكار ══ -->
-    <div class="page" id="page-adhkar">
+    <div class="page" id="page-adhkar" hidden>
       <div id="adhkarContent"></div>
     </div>
 
     <!-- ══ القبلة ══ -->
-    <div class="page" id="page-qibla">
-      <div style="padding:16px">
-        <div class="section-title">
-          <i class="fa-solid fa-compass"></i>
-          اتجاه القبلة
-        </div>
-
-        <!-- Tabs: قبلة / سبحة -->
-        <div class="tab-row" style="margin-bottom:16px">
-          <button class="tab active" id="qt-qibla-btn" onclick="switchQiblaTab('qibla')">
-            <i class="fa-solid fa-compass"></i> القبلة
-          </button>
-          <button class="tab" id="qt-tasbih-btn" onclick="switchQiblaTab('tasbih')">
-            <i class="fa-solid fa-circle-dot"></i> السبحة
-          </button>
-        </div>
-
-        <!-- Qibla Content -->
-        <div id="qibla-content">
-          <div style="text-align:center;padding:20px 0">
-            <button onclick="findQibla()" class="btn-find-qibla">
-              <i class="fa-solid fa-location-crosshairs"></i>
-              تحديد الموقع وإظهار القبلة
-            </button>
-          </div>
-          <div id="qiblaResult" style="text-align:center;color:var(--tx3);padding:10px 0"></div>
-          <div id="compassWrap" style="display:none;text-align:center;padding:10px 0">
-            <canvas id="compassCanvas" width="260" height="260" style="max-width:100%;border-radius:50%"></canvas>
-            <div id="qiblaInfo" style="margin-top:14px;font-size:13px;color:var(--tx2);line-height:2"></div>
-          </div>
-        </div>
-
-        <!-- Tasbih 2 (inside qibla page) -->
-        <div id="qibla-tasbih-content" style="display:none">
-          <div class="tasbih-page">
-            <div class="tasbih-circle-wrap">
-              <div class="tasbih-circle" id="tasbihCircle2" onclick="tapTasbih2()">
-                <div class="tasbih-count" id="tasbihCount2">0</div>
-                <div class="tasbih-total" id="tasbihTotalShow2">من 33</div>
-              </div>
-              <div class="tasbih-name" id="tasbihCurrentName2">سبحان الله</div>
-            </div>
-            <div class="tasbih-controls">
-              <button class="tasbih-btn" onclick="resetTasbih2()">
-                <i class="fa-solid fa-rotate-right"></i> إعادة
-              </button>
-              <button class="tasbih-btn" onclick="undoTasbih2()">
-                <i class="fa-solid fa-rotate-left"></i> تراجع
-              </button>
-              <button class="tasbih-btn" onclick="nextTasbihPreset2()">
-                <i class="fa-solid fa-forward-step"></i> التالي
-              </button>
-            </div>
-            <div class="tasbih-presets" id="tasbihPresets2"></div>
-          </div>
-        </div>
+    <div class="page" id="page-qibla" hidden>
+      <header class="chapter-heading"><div><p class="eyebrow">إلى المسجد الحرام</p><h1>اتجاه القبلة</h1><p>حدّد موقعك لمعرفة اتجاه القبلة من مكانك الحالي.</p></div><i class="fa-solid fa-compass" aria-hidden="true"></i></header>
+      <div id="qibla-content" class="qibla-station">
+        <div class="qibla-symbol" aria-hidden="true"><span>ش</span><i class="fa-solid fa-compass"></i></div>
+        <button onclick="findQibla()" class="btn-find-qibla"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> تحديد الموقع وإظهار القبلة</button>
+        <div id="qiblaResult" role="status"></div>
+        <div id="compassWrap" style="display:none"><canvas id="compassCanvas" width="260" height="260" aria-label="بوصلة القبلة"></canvas><div id="qiblaInfo"></div></div>
       </div>
     </div>
 
     <!-- ══ السبحة ══ -->
-    <div class="page" id="page-tasbih">
+    <div class="page" id="page-tasbih" hidden>
       <div class="tasbih-page">
-        <div class="section-title">
-          <i class="fa-solid fa-circle-dot"></i>
-          السبحة الرقمية
-        </div>
+        <header class="chapter-heading"><div><p class="eyebrow">عدّاد الذكر</p><h1>السبحة الرقمية</h1><p>اختر الذكر واضغط على العدّاد مع كل تكرار.</p></div><i class="fa-solid fa-circle-dot" aria-hidden="true"></i></header>
         <div class="tasbih-circle-wrap">
-          <div class="tasbih-circle" id="tasbihCircle" onclick="tapTasbih()">
+          <button class="tasbih-circle" id="tasbihCircle" onclick="tapTasbih()" aria-label="عدّ ذِكرًا">
             <div class="tasbih-count" id="tasbihCount">0</div>
             <div class="tasbih-total" id="tasbihTotalShow">من 33</div>
-          </div>
+          </button>
           <div class="tasbih-name" id="tasbihCurrentName">سبحان الله</div>
         </div>
         <div class="tasbih-controls">
@@ -273,17 +198,15 @@
     </div>
 
     <!-- ══ التقويم ══ -->
-    <div class="page" id="page-calendar">
+    <div class="page" id="page-calendar" hidden>
+      <header class="chapter-heading"><div><p class="eyebrow">الهجري والميلادي</p><h1>التقويم</h1><p>تصفّح الشهور والمناسبات.</p></div><i class="fa-regular fa-calendar" aria-hidden="true"></i></header>
       <div id="calendarContent"></div>
     </div>
 
     <!-- ══ الإعدادات ══ -->
-    <div class="page" id="page-settings">
+    <div class="page" id="page-settings" hidden>
       <div class="settings-page">
-        <div class="section-title">
-          <i class="fa-solid fa-gear"></i>
-          الإعدادات
-        </div>
+        <header class="chapter-heading"><div><p class="eyebrow">خياراتك</p><h1>الإعدادات</h1><p>اضبط التاريخ والمواقيت والمظهر والتنبيهات.</p></div><i class="fa-solid fa-gear" aria-hidden="true"></i></header>
 
         <div class="hijri-card">
           <div class="hijri-adj-row">
@@ -436,18 +359,18 @@
             </div>
             <p style="font-weight:700">اتجاه الهدى</p>
             <p style="color:var(--tx3);font-size:12px">مواقيت الصلاة · القرآن الكريم · الأذكار · السبحة · التقويم</p>
-            <p style="color:var(--ac);font-size:12px;margin-top:4px">الإصدار 8.0</p>
+            <p style="color:var(--ac);font-size:12px;margin-top:4px">الإصدار 9.0</p>
             <div class="copyright-line">© 2026 Abdullah Elmoshy. جميع الحقوق محفوظة.</div>
           </div>
         </div>
       </div>
     </div>
 
-  </div>
+  </main>
 
   <!-- ═══ BOTTOM NAV ═══ -->
-  <nav class="bnav">
-    <button class="ni active" id="nav-home" onclick="nav('home')">
+  <nav class="bnav" aria-label="أقسام التطبيق">
+    <button class="ni active" id="nav-home" aria-current="page" onclick="nav('home')">
       <i class="fa-solid fa-house"></i>
       <span class="ni-lbl">الرئيسية</span>
     </button>
@@ -483,6 +406,8 @@
   <script src="js/adhkar_data.js"></script>
   <script src="js/data.js"></script>
   <script src="js/quran_data.js"></script>
+  <script src="vendor/anime.min.js" defer></script>
+  <script src="js/motion.js" defer></script>
   <script src="js/state.js"></script>
   <script src="js/navigation.js"></script>
   <script src="js/radio.js"></script>
@@ -493,7 +418,6 @@
   <script src="js/calendar.js"></script>
   <script src="js/qibla.js"></script>
   <script src="js/settings.js"></script>
-  <script src="js/qibla_tabs.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

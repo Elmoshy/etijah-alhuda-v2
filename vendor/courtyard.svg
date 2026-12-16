@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" fill="none" aria-hidden="true">
+ <defs><pattern id="t" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 0 40 20 20 40 0 20Z M20 10 30 20 20 30 10 20Z" stroke="#d6c097" stroke-width=".5" opacity=".45"/></pattern></defs>
+ <path fill="url(#t)" d="M0 0h560v300H0z" opacity=".36"/>
+ <g stroke="#ddc99f" stroke-width="1.2"><path d="M152 294V143c0-61 69-97 128-132 59 35 128 71 128 132v151z"/><path d="M171 294V147c0-53 58-83 109-114 51 31 109 61 109 114v147z"/><path d="M191 294V153c0-44 47-72 89-98 42 26 89 54 89 98v141z"/></g>
+ <path fill="#254d43" d="M192 294V153c0-39 45-70 88-96 43 26 88 57 88 96v141z"/>
+ <circle cx="298" cy="124" r="33" fill="#d7aa62" opacity=".92"/>
+ <path fill="#254d43" d="M312 92c-32 2-38 49-6 64 18-4 28-15 28-32 0-14-9-28-22-32z"/>
+ <path fill="#1a4139" d="m192 220 176-19v93H192z"/><path fill="#11362f" d="M192 246h24v-44h-4l9-13 9 13h-4v44h15v-25c0-17 17-25 39-42 21 17 39 25 39 42v25h15v-53h-4l9-13 9 13h-4v53h24v48H192z"/>
+ <path stroke="#d8b57b" opacity=".8" d="M280 179v-10m-7 125v-44c0-7 4-12 7-15 3 3 7 8 7 15v44"/>
+ <g fill="#e6cb87"><path d="m259 107 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="334" cy="155" r="1.8"/><circle cx="234" cy="147" r="1.8"/></g>
+</svg>
