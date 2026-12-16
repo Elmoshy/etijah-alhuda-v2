@@ -87,3 +87,19 @@ function toggleTheme() {
   document.body.classList.toggle("dark", APP.theme === "dark");
   localStorage.setItem("theme", APP.theme);
 }
+
+
+// ════════════════════════════════════════════════════
+//  اللمس مقابل لوحة المفاتيح: النقر بالإصبع لا يرسم إطار تركيز
+//  (المستطيل الأزرق على زر التشغيل وغيره)، ولوحة المفاتيح تحتفظ بحلقة التمييز
+// ════════════════════════════════════════════════════
+(function () {
+  const root = document.documentElement;
+  const markTouch = () => root.classList.add("touch-ui");
+  window.addEventListener("touchstart", markTouch, { passive: true, capture: true });
+  window.addEventListener("pointerdown", e => { if (e.pointerType === "touch" || e.pointerType === "pen") markTouch(); }, { passive: true, capture: true });
+  window.addEventListener("mousedown", markTouch, { passive: true, capture: true });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Tab" || e.key === "Enter" || e.key === " " || e.key.indexOf("Arrow") === 0) root.classList.remove("touch-ui");
+  }, true);
+})();

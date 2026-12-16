@@ -21,7 +21,8 @@ const APP = {
   hijriOffset: parseInt(localStorage.getItem("hijriOffset") || "0"),
 };
 
-const AUDIO = { reciter: null, surah: null, playing: false, audio: null, autoplay: false, dragging: false, error: null };
+const AUDIO = { reciter: null, surah: null, playing: false, audio: null,
+  dragging: false, error: null, slow: false, pausedByUser: false, loadTimer: null, nextTimer: null, durationFix: false };
 const RADIO = { playing: false, audio: document.getElementById("radioAudio") };
 
 // ════════════════════════════════════════════════════

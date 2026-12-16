@@ -22,6 +22,42 @@ body {
   outline-offset: 3px;
 }
 
+/* ── 2b. اللمس: لا مستطيل أزرق ولا حلقة افتراضية عند النقر ── */
+html,
+body,
+body * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* حلقة التركيز للمفاتيح فقط؛ النقر بالإصبع لا يرسم إطارًا */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* بعد أي لمس: لا حلقة ولا مستطيل على أي عنصر، حتى لو اعتبره المتصفح تركيزًا */
+html.touch-ui :focus,
+html.touch-ui :focus-visible {
+  outline: none !important;
+}
+
+html.touch-ui * {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* بدل المستطيل الأزرق: حالة ضغط قصيرة ومقصودة */
+:where(button, .ni, .tab, .card, .audio-item, .reciter-card, .picker-item,
+    .chip, .icon-btn, .player-btn, .city-value, .sel, .btn-find-qibla) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+:where(button, .ni, .tab, .card, .audio-item, .reciter-card, .picker-item,
+    .chip, .icon-btn, .player-btn, .city-value, .sel, .btn-find-qibla):active {
+  filter: brightness(.95);
+  transform: scale(.97);
+  transition: transform .12s ease, filter .12s ease;
+}
+
 /* ── 3. المصحف: كل آية وحدها بمساحة مريحة ── */
 #qp-reader {
   max-width: 880px;
@@ -302,51 +338,102 @@ body {
 }
 
 /* ── 6. مشغّل التلاوة: شريط تقدّم ووقت حقيقي ── */
+/* شريط تقدّم عصري: مسار سميك مستدير، تعبئة بلون التمييز، ومقبض واضح */
 .player-progress {
-  color: var(--tx3);
-}
-
-.player-progress span {
-  font-variant-numeric: tabular-nums;
-  min-width: 42px;
-  text-align: center;
-  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  --track-h: 12px;
 }
 
 .player-progress input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  border-radius: 100px;
-  background: linear-gradient(90deg,
-      var(--ac) 0 var(--seek-pct, 0%),
-      color-mix(in srgb, var(--ac) 22%, var(--sf3)) var(--seek-pct, 0%) 100%);
+  width: 100%;
+  height: 34px;                 /* مساحة لمس مريحة على الجوال */
+  margin: 0;
+  padding: 0;
+  background: transparent;
   cursor: pointer;
   direction: ltr;
+  touch-action: none;
+}
+
+.player-progress input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--track-h);
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+      var(--ac) 0 var(--seek-pct, 0%),
+      color-mix(in srgb, var(--ac) 16%, var(--sf3)) var(--seek-pct, 0%) 100%);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--shadow) 22%, transparent);
 }
 
 .player-progress input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--ac2);
-  border: 2px solid var(--sf);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow) 40%, transparent);
+  border: 3px solid var(--sf);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ac) 50%, transparent);
+  margin-top: calc((var(--track-h) - 24px) / 2);
+  transition: transform .15s ease;
+}
+
+.player-progress input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.player-progress input[type="range"]:disabled::-webkit-slider-thumb {
+  opacity: .45;
+}
+
+.player-progress input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 35%, transparent);
+}
+
+.player-progress input[type="range"]::-moz-range-track {
+  height: var(--track-h);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ac) 16%, var(--sf3));
+}
+
+.player-progress input[type="range"]::-moz-range-progress {
+  height: var(--track-h);
+  border-radius: 999px;
+  background: var(--ac);
 }
 
 .player-progress input[type="range"]::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
-  border: 2px solid var(--sf);
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--sf);
   border-radius: 50%;
   background: var(--ac2);
 }
 
-.player-progress input[type="range"]:disabled {
-  opacity: .55;
-  cursor: default;
+.player-times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: ltr;
+  padding: 0 2px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+
+.player-times .t-now {
+  color: var(--tx2);
+  font-weight: 800;
+}
+
+.player-times .t-total {
+  color: var(--tx3);
+  font-weight: 600;
 }
 
 .player-status {

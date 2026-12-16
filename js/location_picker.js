@@ -3,7 +3,7 @@
 // ════════════════════════════════════════════════════
 // الدولة والمدينة تُعرضان كنصّ عادي بلا أسهم. الضغط على النص يفتح منتقيًا
 // (ورقة سفلية على الهاتف، نافذة وسطية على الشاشات الكبيرة) مع بحث بالاسم.
-const PICKER = { kind: "country", items: [], focusBack: null };
+const PICKER = { kind: "country", items: [], focusBack: null, options: [], selected: null, onPick: null, title: "" };
 
 // تطبيع عربي للبحث: إزالة التشكيل وتوحيد الألف والياء والتاء المربوطة
 function pickerNormalize(value) {
@@ -30,6 +30,32 @@ function pickerLabelFor(name) {
   return entry && entry.en ? entry.en : "";
 }
 
+// منتقٍ عام للخيارات: نفس الورقة السفلية، بلا أي قائمة منسدلة أصلية
+function openOptionPicker(opts) {
+  const options = (opts && opts.options) || [];
+  PICKER.kind = "options";
+  PICKER.options = options;
+  PICKER.selected = opts ? opts.selected : null;
+  PICKER.onPick = (opts && opts.onPick) || null;
+  PICKER.title = (opts && opts.title) || "اختر";
+  PICKER.focusBack = document.activeElement;
+  const overlay = document.getElementById("pickerOverlay");
+  const title = document.getElementById("pickerTitle");
+  const search = document.getElementById("pickerSearch");
+  const searchWrap = document.querySelector(".picker-search");
+  if (!overlay || !title) return;
+  title.textContent = PICKER.title;
+  if (search) search.value = "";
+  if (searchWrap) searchWrap.hidden = options.length <= 8;
+  renderPickerList("");
+  overlay.hidden = false;
+  document.body.classList.add("picker-open");
+  requestAnimationFrame(() => {
+    overlay.classList.add("open");
+    if (searchWrap && !searchWrap.hidden && search && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) search.focus({ preventScroll: true });
+  });
+}
+
 function openLocationPicker(kind) {
   if (kind === "city" && !APP.country) kind = "country";
   PICKER.kind = kind;
@@ -41,6 +67,10 @@ function openLocationPicker(kind) {
   if (!overlay) return;
   title.textContent = kind === "country" ? "اختر الدولة" : "اختر المدينة" + (APP.country ? " · " + APP.country : "");
   search.value = "";
+  const searchWrap = document.querySelector(".picker-search");
+  if (searchWrap) searchWrap.hidden = false;
+  PICKER.options = [];
+  PICKER.onPick = null;
   renderPickerList("");
   overlay.hidden = false;
   document.body.classList.add("picker-open");
@@ -54,6 +84,28 @@ function renderPickerList(query) {
   const list = document.getElementById("pickerList");
   if (!list) return;
   const q = pickerNormalize(query);
+  if (PICKER.kind === "options") {
+    const opts = PICKER.options.filter(o => !q || pickerNormalize(o.label).includes(q));
+    if (!opts.length) { list.innerHTML = `<div class="picker-empty">لا يوجد خيار مطابق</div>`; return; }
+    list.innerHTML = opts.map(o => `
+      <button type="button" class="picker-item${Number(o.value) === Number(PICKER.selected) ? " selected" : ""}" role="option"
+        aria-selected="${Number(o.value) === Number(PICKER.selected) ? "true" : "false"}" data-value="${o.value}">
+        <span class="picker-item-name">${o.label}</span>
+        <span class="picker-item-meta"></span>
+        ${Number(o.value) === Number(PICKER.selected) ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : ""}
+      </button>`).join("");
+    list.querySelectorAll(".picker-item").forEach(button => {
+      button.addEventListener("click", () => {
+        const value = button.dataset.value;
+        PICKER.selected = value;
+        const cb = PICKER.onPick;
+        PICKER.onPick = null;
+        closeLocationPicker();
+        if (cb) cb(value);
+      });
+    });
+    return;
+  }
   const selected = PICKER.kind === "country" ? APP.country : APP.city;
   const items = PICKER.items.filter(name => {
     if (!q) return true;

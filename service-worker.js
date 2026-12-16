@@ -1,7 +1,7 @@
 // Deploy the same-origin app shell as one unit. Prayer lookups and streams remain online services.
 const ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = `etijah:${ROOT.pathname}:`;
-const CACHE = CACHE_PREFIX + '10.0.0';
+const CACHE = CACHE_PREFIX + '10.1.0';
 const SHELL = [
   'index.html', 'style.css', 'atelier.css', 'palette.css', 'theme.css', 'icon.png', 'manifest.json',
   'js/adhkar.js', 'js/adhkar_data.js', 'js/accent.js', 'js/calendar.js', 'js/data.js',

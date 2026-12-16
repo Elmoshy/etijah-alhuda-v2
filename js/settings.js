@@ -67,15 +67,48 @@ function restoreDSTUI() {
   if (APP.dst) { btn.textContent = "إيقاف"; btn.classList.add("dst-active"); s.textContent = "✅ مفعّل (+60 دقيقة)"; s.style.color = "var(--gr)"; }
   else { btn.textContent = "تفعيل"; btn.classList.remove("dst-active"); s.textContent = "معطّل"; s.style.color = "var(--tx3)"; }
 }
+const ALARM_MINUTE_OPTIONS = [
+  { value: 0, label: "لا تنبيه" },
+  { value: 5, label: "5 دقائق" },
+  { value: 10, label: "10 دقائق" },
+  { value: 15, label: "15 دقيقة" },
+  { value: 20, label: "20 دقيقة" },
+  { value: 30, label: "30 دقيقة" }
+];
+
+function alarmMinutesLabel(value) {
+  const found = ALARM_MINUTE_OPTIONS.find(o => o.value === Number(value));
+  return found ? found.label : "10 دقائق";
+}
+
+function renderAlarmMinutesValue() {
+  const label = document.getElementById("alarmMinutesValue");
+  if (label) label.textContent = alarmMinutesLabel(APP.alarmMinutes);
+  const btn = document.getElementById("alarmMinutesBtn");
+  if (btn) btn.setAttribute("aria-label", "التنبيه قبل الصلاة بـ " + alarmMinutesLabel(APP.alarmMinutes));
+}
+
+function openAlarmMinutesPicker() {
+  openOptionPicker({
+    title: "التنبيه قبل الصلاة بـ",
+    options: ALARM_MINUTE_OPTIONS,
+    selected: APP.alarmMinutes,
+    onPick: value => {
+      APP.alarmMinutes = Number(value);
+      renderAlarmMinutesValue();
+      saveAlarmSettings();
+    }
+  });
+}
+
 function saveAlarmSettings() {
-  APP.alarmMinutes = parseInt(document.getElementById("alarmMinutes").value);
   APP.alarmPrayers = { fajr: document.getElementById("alarm-fajr").checked, dhuhr: document.getElementById("alarm-dhuhr").checked, asr: document.getElementById("alarm-asr").checked, maghrib: document.getElementById("alarm-maghrib").checked, isha: document.getElementById("alarm-isha").checked };
   localStorage.setItem("alarmMinutes", APP.alarmMinutes);
   localStorage.setItem("alarmPrayers", JSON.stringify(APP.alarmPrayers));
   scheduleAlarms();
 }
 function restoreAlarmUI() {
-  const s = document.getElementById("alarmMinutes"); if (s) s.value = APP.alarmMinutes;
+  renderAlarmMinutesValue();
   ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(k => { const el = document.getElementById("alarm-" + k); if (el) el.checked = APP.alarmPrayers[k] !== false; });
 }
 function testAlarm() {

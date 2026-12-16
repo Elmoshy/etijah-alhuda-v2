@@ -372,14 +372,9 @@
           <div class="alarm-section">
             <div class="settings-row" style="margin-bottom:10px">
               <span style="font-size:13px;color:var(--tx2)">تنبيه قبل الصلاة بـ</span>
-              <select class="sel sel-sm" id="alarmMinutes" onchange="saveAlarmSettings()">
-                <option value="0">لا تنبيه</option>
-                <option value="5">5 دقائق</option>
-                <option value="10" selected>10 دقائق</option>
-                <option value="15">15 دقيقة</option>
-                <option value="20">20 دقيقة</option>
-                <option value="30">30 دقيقة</option>
-              </select>
+              <button type="button" class="value-btn" id="alarmMinutesBtn" onclick="openAlarmMinutesPicker()" aria-haspopup="dialog">
+                <span id="alarmMinutesValue">10 دقائق</span>
+              </button>
             </div>
             <div class="alarm-label">الصلوات:</div>
             <div class="alarm-boxes">
