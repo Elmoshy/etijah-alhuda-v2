@@ -115,8 +115,10 @@
             BOOTING.running = false;
             return;
           }
-          if (Date.now() - started > 120000 || stalled > 240) {
-            fail("تعذّر إكمال التحميل — تحقّق من الاتصال ثم أعد المحاولة");
+          // شبكة أمان: لا تحجب الشاشة التطبيق أكثر من ٢٥ ثانية — نكمل التحميل في الخلفية
+          if (Date.now() - started > 25000) {
+            if (have > 0) { hide(); BOOTING.running = false; return; }
+            fail("التحميل لم يكتمل — تحقّق من الاتصال ثم أعد المحاولة");
             BOOTING.running = false;
             return;
           }
