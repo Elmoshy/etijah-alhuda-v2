@@ -476,3 +476,36 @@ html.touch-ui * {
 .qibla-station .btn-find-qibla i {
   color: var(--on-ac);
 }
+
+/* ── الجهة المسؤولة عن المواقيت ── */
+.prayer-authority {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 2px 0;
+  padding: 9px 12px;
+  border: 1px dashed color-mix(in srgb, var(--ac) 38%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ac) 6%, var(--sf));
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--tx2);
+  line-height: 1.6;
+}
+
+.prayer-authority i {
+  color: var(--ac);
+  font-size: 12px;
+}
+
+.prayer-authority .authority-badge {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ac) 16%, var(--sf));
+  color: var(--ac);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}

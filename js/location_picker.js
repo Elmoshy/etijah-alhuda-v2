@@ -17,17 +17,24 @@ function pickerNormalize(value) {
 }
 
 function pickerCountries() {
-  return Object.keys(COUNTRIES);
+  return Object.keys(WORLD_CITIES).map(code => WORLD_CITIES[code].a);
 }
 
 function pickerCities(country) {
-  const entry = country && COUNTRIES[country];
-  return entry ? Object.keys(entry.cities) : [];
+  const code = countryCodeFor(country);
+  return citiesOfCountry(code).map(row => row[0]);
 }
 
 function pickerLabelFor(name) {
-  const entry = COUNTRIES[name];
-  return entry && entry.en ? entry.en : "";
+  const code = countryCodeFor(name);
+  if (code && WORLD_CITIES[code]) return WORLD_CITIES[code].e;
+  return "";
+}
+
+// الاسم الإنجليزي للمدينة (يُعرض بجانب العربي في القائمة)
+function cityLabelEn(country, cityName) {
+  const row = cityEntry(countryCodeFor(country), cityName);
+  return row ? row[1] : "";
 }
 
 // منتقٍ عام للخيارات: نفس الورقة السفلية، بلا أي قائمة منسدلة أصلية
@@ -109,7 +116,7 @@ function renderPickerList(query) {
   const selected = PICKER.kind === "country" ? APP.country : APP.city;
   const items = PICKER.items.filter(name => {
     if (!q) return true;
-    const latin = PICKER.kind === "country" ? pickerLabelFor(name) : "";
+    const latin = PICKER.kind === "country" ? pickerLabelFor(name) : cityLabelEn(APP.country, name);
     return pickerNormalize(name).includes(q) || pickerNormalize(latin).includes(q);
   });
   if (!items.length) {
@@ -120,7 +127,7 @@ function renderPickerList(query) {
     <button type="button" class="picker-item${name === selected ? " selected" : ""}" role="option"
       aria-selected="${name === selected ? "true" : "false"}" data-name="${name}" data-index="${i}">
       <span class="picker-item-name">${name}</span>
-      <span class="picker-item-meta">${PICKER.kind === "country" ? pickerLabelFor(name) : ""}</span>
+      <span class="picker-item-meta">${PICKER.kind === "country" ? pickerLabelFor(name) : cityLabelEn(APP.country, name)}</span>
       ${name === selected ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : ""}
     </button>`).join("");
   list.querySelectorAll(".picker-item").forEach(button => {

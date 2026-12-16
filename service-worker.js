@@ -4,7 +4,7 @@ const CACHE_PREFIX = `etijah:${ROOT.pathname}:`;
 const CACHE = CACHE_PREFIX + '10.1.0';
 const SHELL = [
   'index.html', 'style.css', 'atelier.css', 'palette.css', 'theme.css', 'icon.png', 'manifest.json',
-  'js/adhkar.js', 'js/adhkar_data.js', 'js/accent.js', 'js/calendar.js', 'js/data.js',
+  'js/adhkar.js', 'js/adhkar_data.js', 'js/accent.js', 'js/calendar.js', 'js/data.js', 'js/cities_data.js', 'js/authorities.js',
   'js/daily_ayah.js', 'js/location_picker.js', 'js/motion.js', 'js/sw.js', 'js/version.js',
   'js/navigation.js', 'js/prayers.js', 'js/qibla.js', 'js/quran.js', 'js/quran_data.js',
   'js/quran-uthmani.js', 'js/radio.js', 'js/settings.js', 'js/state.js', 'js/tasbih.js',

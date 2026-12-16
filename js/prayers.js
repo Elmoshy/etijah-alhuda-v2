@@ -69,17 +69,23 @@ function onCountryChange(country) {
   const next = country === undefined ? APP.country : country;
   resetPrayerLocation();
   APP.country = next || "";
+  APP.countryCode = countryCodeFor(APP.country);
   if (APP.country) localStorage.setItem("country", APP.country);
   else localStorage.removeItem("country");
+  if (APP.countryCode) localStorage.setItem("countryCode", APP.countryCode);
+  else localStorage.removeItem("countryCode");
   updateLocationUI();
 }
 function onCityChange(city) {
-  if (!city || !APP.country || !COUNTRIES[APP.country]) { resetPrayerLocation(); return; }
+  const code = countryCodeFor(APP.country);
+  const row = city ? cityEntry(code, city) : null;
+  if (!city || !APP.country || !row) { resetPrayerLocation(); return; }
   APP.city = city;
-  const coords = COUNTRIES[APP.country].cities[city];
-  APP.lat = coords[0]; APP.lng = coords[1];
-  // منطقة زمنية جديدة للمدينة الجديدة
-  APP.tz = COUNTRY_TZ[APP.country] || APP.tz;
+  APP.countryCode = code;
+  APP.lat = row[2]; APP.lng = row[3];
+  // المنطقة الزمنية من بيانات المدينة نفسها (أدق من منطقة الدولة)
+  APP.tz = row[4] || COUNTRY_TZ[APP.country] || APP.tz;
+  localStorage.setItem("countryCode", code);
   localStorage.setItem("city", city);
   localStorage.setItem("lat", APP.lat);
   localStorage.setItem("lng", APP.lng);
@@ -156,18 +162,61 @@ function cacheKeyFor(y, m, d) {
   return "prayer_cache_v2:" + (APP.city || "?") + ":" + cityDateKey(y, m, d);
 }
 
-async function requestTimings(y, m, d) {
-  const cacheKey = cacheKeyFor(y, m, d);
+// الجهة المسؤولة عن المواقيت في دولة المدينة الحالية
+function currentAuthority() {
+  return authorityFor(APP.country || "");
+}
+
+// المصدر الأول: جداول الجهة نفسها عبر Mihrab (مطابقة لدقائق الجدول المنشور)
+async function mihrabTimings(auth, y, m, d) {
+  if (!auth.slug) throw new Error("no-authority");
+  const date = `${y}-${pad2(m)}-${pad2(d)}`;
+  const url = `https://mihrab-api.elghamri.se/v1/times?lat=${APP.lat}&lng=${APP.lng}` +
+    `&date=${date}&authority=${encodeURIComponent(auth.slug)}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("mihrab HTTP " + res.status);
+  const json = await res.json();
+  const t = json && json.times;
+  if (!t || !t.fajr || !t.isha) throw new Error("mihrab bad payload");
+  const pick = k => (t[k] && (t[k].printed || t[k].time)) || "";
+  return {
+    timings: {
+      Fajr: pick("fajr"), Sunrise: pick("sunrise"), Dhuhr: pick("dhuhr"),
+      Asr: pick("asr"), Maghrib: pick("maghrib"), Isha: pick("isha")
+    },
+    tz: (json.clock && json.clock.zone) || cityTimezone(),
+    source: { kind: "mihrab", name: (json.authority && AUTHORITY_INFO[json.authority] ? AUTHORITY_INFO[json.authority].ar : auth.name), slug: json.authority || auth.slug }
+  };
+}
+
+// المصدر الاحتياطي: AlAdhan برقم طريقة الجهة نفسها
+async function aladhanTimings(auth, y, m, d) {
   const fallbackTimezone = cityTimezone();
   const url = `https://api.aladhan.com/v1/timings/${pad2(d)}-${pad2(m)}-${y}` +
-    `?latitude=${APP.lat}&longitude=${APP.lng}&method=${methodForCountry(APP.country)}`;
+    `?latitude=${APP.lat}&longitude=${APP.lng}&method=${auth.method || methodForCountry(APP.country)}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const json = await res.json();
   if (!json || json.code !== 200 || !json.data || !json.data.timings) throw new Error("bad payload");
-  const tz = (json.data.meta && json.data.meta.timezone) || fallbackTimezone;
-  const out = { timings: json.data.timings, tz: tz };
-  try { localStorage.setItem(cacheKey, JSON.stringify({ timings: out.timings, tz: tz, at: Date.now() })); } catch (e) { }
+  return {
+    timings: json.data.timings,
+    tz: (json.data.meta && json.data.meta.timezone) || fallbackTimezone,
+    source: { kind: "aladhan", name: auth.name, method: auth.method }
+  };
+}
+
+async function requestTimings(y, m, d) {
+  const cacheKey = cacheKeyFor(y, m, d);
+  const auth = currentAuthority();
+  let out = null;
+  if (auth.kind === "mihrab") {
+    try { out = await mihrabTimings(auth, y, m, d); } catch (e) { out = null; }
+  }
+  if (!out) out = await aladhanTimings(auth, y, m, d);
+  APP.authority = out.source;
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify({ timings: out.timings, tz: out.tz, source: out.source, at: Date.now() }));
+  } catch (e) { }
   return out;
 }
 
@@ -177,7 +226,7 @@ function cachedTimings(y, m, d) {
     if (!raw) return null;
     const v = JSON.parse(raw);
     if (!v || !v.timings) return null;
-    return { timings: v.timings, tz: v.tz || cityTimezone(), stale: true };
+    return { timings: v.timings, tz: v.tz || cityTimezone(), source: v.source || null, stale: true };
   } catch (e) { return null; }
 }
 
@@ -222,6 +271,21 @@ function renderPrayerCards(entries) {
         <div class="prayer-time">${fmtTime(p.time)}</div>
         ${i === nextIdx ? '<div class="next-badge">' + (nextIsTomorrow ? 'غدًا' : 'القادمة') + '</div>' : ''}
       </div>`).join("")}</div>`;
+  const auth = APP.authority || (currentAuthority ? { name: currentAuthority().name, kind: currentAuthority().kind, source: currentAuthority().source } : null);
+  if (auth && auth.name) {
+    const line = document.createElement("div");
+    line.className = "prayer-authority";
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-building-columns";
+    icon.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = "المواقيت حسب: " + auth.name;
+    const badge = document.createElement("span");
+    badge.className = "authority-badge";
+    badge.textContent = auth.kind === "mihrab" ? "جدول الجهة" : "حساب فلكي";
+    line.append(icon, label, badge);
+    wrap.appendChild(line);
+  }
   HudaMotion.prayers(wrap.querySelectorAll(".prayer-card"));
 }
 

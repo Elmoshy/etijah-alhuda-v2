@@ -4,6 +4,7 @@
 const APP = {
   theme: localStorage.getItem("theme") || "light",
   country: localStorage.getItem("country") || "",
+  countryCode: localStorage.getItem("countryCode") || "",
   city: localStorage.getItem("city") || "",
   lat: parseFloat(localStorage.getItem("lat")) || null,
   lng: parseFloat(localStorage.getItem("lng")) || null,
