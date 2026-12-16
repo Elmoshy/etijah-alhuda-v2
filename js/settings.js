@@ -229,3 +229,55 @@ function showAppToast(msg) {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) { updateDateTime(); checkAlarms(); }
 });
+
+// ════════════════════════════════════════════════════
+//  المحفوظ دون إنترنت — العرض والحذف
+// ════════════════════════════════════════════════════
+function renderStorageScreen() {
+  const list = document.getElementById("storageList");
+  const totalEl = document.getElementById("storageTotal");
+  const note = document.getElementById("storageNote");
+  const clearBtn = document.getElementById("storageClearBtn");
+  if (!list || typeof AUDIO_STORE === "undefined") return;
+
+  const saved = [...AUDIO_STORE.meta].sort((a, b) => b.at - a.at);
+  const total = audioTotalBytes();
+  if (totalEl) totalEl.textContent = fmtBytes(total) + " من " + fmtBytes(AUDIO_STORE.budgetBytes);
+
+  const savingKeys = Object.keys(AUDIO_STORE.saving || {});
+  list.replaceChildren();
+  saved.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "storage-row";
+    const name = document.createElement("div");
+    name.className = "storage-name";
+    const surahName = (typeof SURAHS !== "undefined" && SURAHS.find(s => s.n === item.surah)) ? SURAHS.find(s => s.n === item.surah).ar : "سورة " + item.surah;
+    const reciter = (typeof RECITERS !== "undefined" && RECITERS.find(r => r.id === item.reciter)) ? RECITERS.find(r => r.id === item.reciter).name : "";
+    name.innerHTML = '<b>' + surahName + '</b><span>' + reciter + ' · ' + fmtBytes(item.bytes) + '</span>';
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "storage-del";
+    del.setAttribute("aria-label", "حذف " + surahName);
+    del.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
+    del.addEventListener("click", () => deleteAudioOffline(item.key));
+    row.append(name, del);
+    list.appendChild(row);
+  });
+  savingKeys.forEach(key => {
+    const state = AUDIO_STORE.saving[key] || {};
+    const pct = state.total ? Math.round((state.loaded / state.total) * 100) : 0;
+    const row = document.createElement("div");
+    row.className = "storage-row is-saving";
+    row.innerHTML = '<div class="storage-name"><b>جارٍ الحفظ…</b><span>' + pct + '%</span></div>';
+    list.appendChild(row);
+  });
+  if (!saved.length && !savingKeys.length) {
+    list.innerHTML = '<div class="storage-empty">لا توجد تلاوات محفوظة بعد. شغّل سورة وستُحفظ تلقائيًا.</div>';
+  }
+  if (clearBtn) clearBtn.disabled = !saved.length;
+  if (note) {
+    note.textContent = AUDIO_STORE.lastError && !saved.length
+      ? "تعذّر حفظ آخر تلاوة — تحقّق من الاتصال. التلاوة تعمل الآن عبر الإنترنت فقط."
+      : "كل سورة تستمع إليها تُحفظ تلقائيًا للعمل دون إنترنت، حتى حدود ٤٠٠ م.ب، ثم تُحذف الأقدم أولًا.";
+  }
+}

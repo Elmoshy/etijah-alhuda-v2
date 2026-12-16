@@ -21,6 +21,10 @@
 
 <body class="light" data-screen="home" data-accent="emerald">
   <script>
+    // النسخة العاملة دون إنترنت: لا شاشة تحميل لمن أكملها سابقًا
+    try { if (localStorage.getItem("offline_ready") === "1") document.documentElement.classList.add("offline-ready"); } catch (e) { }
+  </script>
+  <script>
     // تطبيق لون التمييز المحفوظ قبل رسم الصفحة حتى لا يظهر اللون الافتراضي أولًا
     try {
       var savedAccent = localStorage.getItem('accent');
@@ -29,6 +33,22 @@
   </script>
 
   <audio id="radioAudio" preload="none"></audio>
+
+  <!-- ═══ شاشة التحميل الأولى ═══ -->
+  <div class="boot-splash" id="bootSplash" data-state="loading">
+    <div class="boot-inner">
+      <div class="boot-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="72" height="72"><rect width="64" height="64" rx="16" fill="var(--hero1)"/><g fill="var(--hero-gold)"><path d="M32 13c-6.6 5.4-10.4 10.2-10.4 15.6 0 4.6 4.2 7.4 10.4 7.4s10.4-2.8 10.4-7.4C42.4 23.2 38.6 18.4 32 13z"/><rect x="9" y="26" width="4.6" height="25" rx="2.3"/><rect x="50.4" y="26" width="4.6" height="25" rx="2.3"/><path d="M20 36h24a3 3 0 0 1 3 3v12H17V39a3 3 0 0 1 3-3z"/></g><path d="M28 51v-9a4 4 0 0 1 8 0v9z" fill="var(--hero1)"/></svg>
+      </div>
+      <div class="boot-title">اتجاه الهدى</div>
+      <div class="boot-sub">نُجهّز المصحف والتطبيق للعمل دون إنترنت</div>
+      <div class="boot-track" id="bootTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="boot-bar" id="bootBar"></div>
+      </div>
+      <div class="boot-label" id="bootLabel">جارٍ تجهيز المصحف للعمل دون إنترنت… 0%</div>
+      <button type="button" class="boot-retry" id="bootRetry" onclick="retryBoot()" hidden>إعادة المحاولة</button>
+    </div>
+  </div>
 
   <!-- ═══ TOPBAR ═══ -->
   <header class="topbar">
@@ -402,6 +422,38 @@
 
         <div class="settings-group">
           <div class="settings-label">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            تثبيت التطبيق
+          </div>
+          <div class="settings-row install-row" id="installRow" data-state="ready">
+            <div>
+              <div style="font-size:13px;color:var(--tx2)">أضف اتجاه الهدى إلى شاشتك الرئيسية</div>
+              <div class="install-note" id="installNote">يُضاف إلى الشاشة الرئيسية ويفتح بلا شريط المتصفح.</div>
+            </div>
+            <button class="value-btn" id="installBtn" type="button" onclick="doInstall()">تثبيت التطبيق</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-label">
+            <i class="fa-solid fa-download"></i>
+            المحفوظ دون إنترنت
+          </div>
+          <div class="storage-box" id="storageBox">
+            <div class="storage-summary">
+              <span>المساحة المستخدمة</span>
+              <b id="storageTotal">—</b>
+            </div>
+            <div class="storage-list" id="storageList"></div>
+            <div class="storage-actions">
+              <button type="button" class="value-btn" id="storageClearBtn" onclick="clearAudioStore()">حذف كل التلاوات المحفوظة</button>
+            </div>
+            <p class="storage-note" id="storageNote">كل سورة تستمع إليها تُحفظ تلقائيًا للعمل دون إنترنت، حتى حدود ٤٠٠ م.ب، ثم تُحذف الأقدم أولًا.</p>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-label">
             <i class="fa-solid fa-circle-info"></i>
             حول التطبيق
           </div>
@@ -479,6 +531,8 @@
   <script src="js/data.js"></script>
   <script src="js/cities_data.js"></script>
   <script src="js/authorities.js"></script>
+  <script src="js/audio_store.js" defer></script>
+  <script src="js/install.js" defer></script>
   <script src="js/daily_ayah.js"></script>
   <script src="js/quran_data.js"></script>
   <script src="vendor/anime.min.js" defer></script>

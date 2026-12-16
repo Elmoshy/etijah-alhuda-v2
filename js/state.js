@@ -36,6 +36,12 @@ window.onload = () => {
   if (typeof renderDailyAyah === "function") renderDailyAyah();
   updateDateTime();
   setInterval(updateDateTime, 1000);
+  if (typeof loadAudioMeta === 'function') {
+    loadAudioMeta().then(() => {
+      if (typeof renderSurahSavedMarks === 'function') renderSurahSavedMarks();
+      if (typeof renderStorageScreen === 'function') renderStorageScreen();
+    }).catch(() => { });
+  }
   fillCountries();
   if (APP.country) restoreSelects();
   restoreDSTUI();

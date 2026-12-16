@@ -586,6 +586,7 @@ function playAudioSurah(n, opts) {
   const shouldPlay = options.play !== false;
   n = Math.max(1, Math.min(LAST_SURAH, Number(n) || 1));
   const reciter = RECITERS.find(r => r.id === (AUDIO.reciter || RECITERS[0].id)) || RECITERS[0];
+  if (!AUDIO.reciter) AUDIO.reciter = reciter.id;   // القارئ الافتراضي يصبح الحالي حتى يطابق مفتاح الحفظ
   const a = audioEl();
   AUDIO.surah = n;
   AUDIO.error = null;
@@ -630,7 +631,15 @@ function playAudioSurah(n, opts) {
     });
   }
 
+  // حفظ تلقائي للاستماع دون إنترنت — في الخلفية، لا يعطّل التشغيل
+  try {
+    if (typeof saveAudioOffline === "function") {
+      saveAudioOffline(n, reciter.id, a.src, { announce: false });
+    }
+  } catch (e) { }
+
   markNowPlaying();
+  if (typeof renderSurahSavedMarks === "function") renderSurahSavedMarks();
   const item = document.getElementById("as-" + n);
   const audioVisible = document.getElementById("qt-audio")?.style.display !== "none"
     && document.getElementById("page-quran")?.classList.contains("active");
