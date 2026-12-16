@@ -20,6 +20,7 @@ const APP = {
   alarmQueue: [],
   alarmTimer: null,
   hijriOffset: parseInt(localStorage.getItem("hijriOffset") || "0"),
+  hijriManual: localStorage.getItem("hijriOffset") !== null,   // هل عدّل المستخدم التاريخ الهجري بنفسه؟
 };
 
 const AUDIO = { reciter: null, surah: null, playing: false, audio: null,
@@ -54,7 +55,9 @@ window.onload = () => {
 //  DATE & TIME
 // ════════════════════════════════════════════════════
 function getHijriDate(baseDate) {
-  const d = new Date(baseDate.getTime() + APP.hijriOffset * 86400000);
+  // بلا تعديل يدوي: تقويم دولة المستخدم (جهتها المعلنة)، وإلا أم القرى
+  const off = (typeof effectiveHijriOffset === "function") ? effectiveHijriOffset() : APP.hijriOffset;
+  const d = new Date(baseDate.getTime() + off * 86400000);
   return d;
 }
 

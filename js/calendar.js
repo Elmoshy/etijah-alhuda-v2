@@ -4,7 +4,10 @@
 const CAL={mode:"gregorian",gregYear:new Date().getFullYear(),gregMonth:new Date().getMonth(),hijriYear:0,hijriMonth:0};
 
 function toHijri(date) {
-  try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date);const g=t=>parseInt(p.find(x=>x.type===t)?.value||"0");return{y:g("year"),m:g("month"),d:g("day")};}catch(e){return{y:0,m:0,d:0};}
+  // نفس فارق دولة المستخدم المطبَّق على التاريخ المعروض، حتى يتطابق التقويم مع الرئيسية
+  const off = (typeof effectiveHijriOffset === "function") ? effectiveHijriOffset() : 0;
+  const d = off ? new Date(date.getTime() + off * 86400000) : date;
+  try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(d);const g=t=>parseInt(p.find(x=>x.type===t)?.value||"0");return{y:g("year"),m:g("month"),d:g("day")};}catch(e){return{y:0,m:0,d:0};}
 }
 
 function renderCalendar() {

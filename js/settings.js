@@ -38,20 +38,22 @@ function updatePrOffUI() {
 
 function adjustHijri(delta) {
   APP.hijriOffset += delta;
+  APP.hijriManual = true;
   localStorage.setItem("hijriOffset", APP.hijriOffset);
   updateSettingsDate();
   updateDateTime();
   // Update offset display
   const disp = document.getElementById("hijriOffsetDisplay");
-  if (disp) disp.textContent = APP.hijriOffset === 0 ? "تلقائي" : (APP.hijriOffset > 0 ? "+" : "") + APP.hijriOffset + " يوم";
+  if (disp) disp.textContent = typeof hijriOffsetLabel === "function" ? hijriOffsetLabel() : "يدوي";
 }
 function resetHijriOffset() {
   APP.hijriOffset = 0;
-  localStorage.setItem("hijriOffset", "0");
+  APP.hijriManual = false;
+  localStorage.removeItem("hijriOffset");
   updateSettingsDate();
   updateDateTime();
   const disp = document.getElementById("hijriOffsetDisplay");
-  if (disp) disp.textContent = "تلقائي";
+  if (disp) disp.textContent = typeof hijriOffsetLabel === "function" ? hijriOffsetLabel() : "تلقائي";
 }
 function toggleDST() {
   APP.dst = !APP.dst; localStorage.setItem("dst", APP.dst ? "1" : "0"); restoreDSTUI();
@@ -59,7 +61,7 @@ function toggleDST() {
 }
 function restoreHijriDisplay() {
   const disp = document.getElementById("hijriOffsetDisplay");
-  if (disp) disp.textContent = APP.hijriOffset === 0 ? "تلقائي" : (APP.hijriOffset > 0 ? "+" : "") + APP.hijriOffset + " يوم";
+  if (disp) disp.textContent = typeof hijriOffsetLabel === "function" ? hijriOffsetLabel() : (APP.hijriManual ? "يدوي" : "تلقائي");
 }
 function restoreDSTUI() {
   const btn = document.getElementById("dstBtn"), s = document.getElementById("dstStatus");

@@ -77,9 +77,41 @@ const ALADHAN_METHOD_BY_COUNTRY = {
 };
 const ALADHAN_DEFAULT_METHOD = 3;   // رابطة العالم الإسلامي
 
-// فوارق التقويم الهجري المعتمدة في بعض الدول (بالأيام)
-// المصدر: ممارسة الجهة المحلية المعلنة (أم القرى ٠، المغرب -١، إندونيسيا -١، باكستان -١ …)
-const HIJRI_ADJUST_BY_COUNTRY = { MA: -1, ID: -1, PK: -1, IN: -1, BD: -1, MY: -1, BN: -1, IR: -1, OM: -1 };
+// ═══════════════════════════════════════════════════════════════
+//  التقويم الهجري — لكل دولة جهتها التي تُعلن بداية الشهر الهجري
+//  الأساس الذي يحوّل به المتصفح التاريخ: تقويم أم القرى
+//  (Intl islamic-umalqura). والفارق هنا بالأيام عن أم القرى لكل دولة،
+//  مع الجهة التي أعلنته.
+//  المعايرة: إعلانات غرة شهر رجب 1448هـ (ديسمبر 2026م) من الجهة المذكورة،
+//  حيث أعلنت الجهات التالية ١ رجب يوم الخميس ١٠ ديسمبر 2026م (مثل أم القرى):
+//  السعودية، مصر، إندونيسيا، تركيا، الإمارات، الكويت، قطر، فلسطين، تونس.
+//  وأعلنت الجهات التالية ١ رجب يوم الجمعة ١١ ديسمبر 2026م (يومًا بعد أم القرى):
+//  باكستان، المغرب، عُمان، الأردن، ماليزيا، جنوب أفريقيا.
+//  ما لم يُذكر هنا يبقى على أم القرى لأن الجهة لم يتأكد إعلانها من مصدر موثوق.
+//  ملاحظة: الفارق ليس ثابتًا أبدًا لأن كل جهة تُعلن كل شهر برؤيتها،
+//  فتُراجَع هذه القيم مع كل إعلان شهري جديد.
+// ═══════════════════════════════════════════════════════════════
+const HIJRI_CALENDAR = {
+  SA: { d: 0, by: "تقويم أم القرى — مكة المكرمة", src: "https://www.ummulqura.org.sa/" },
+  EG: { d: 0, by: "دار الإفتاء المصرية", note: "بيان رؤية هلال رجب 1448: الخميس ١٠ ديسمبر 2026", src: "https://www.dar-alifta.org/ar" },
+  ID: { d: 0, by: "وزارة الشؤون الدينية — إندونيسيا (Kemenag)", note: "Kalender Hijriah Indonesia: ١ رجب ١٤٤٨ الخميس ١٠ ديسمبر ٢٠٢٦", src: "https://sihat.kemenag.go.id/kalender-hijriah" },
+  TR: { d: 0, by: "رئاسة الشؤون الدينية التركية (ديانت)", note: "١ رجب ١٤٤٨ الخميس ١٠ ديسمبر ٢٠٢٦" },
+  AE: { d: 0, by: "الهيئة العامة للشؤون الإسلامية والأوقاف — الإمارات", note: "بداية رجب ١٤٤٨ الخميس ١٠ ديسمبر ٢٠٢٦" },
+  KW: { d: 0, by: "مركز العجيري العلمي — الكويت", note: "١ رجب ١٤٤٨ الخميس ١٠ ديسمبر ٢٠٢٦" },
+  QA: { d: 0, by: "دار التقويم القطري", note: "١ رجب ١٤٤٨ الخميس ١٠ ديسمبر ٢٠٢٦" },
+  PS: { d: 0, by: "المفتي العام للقدس والديار الفلسطينية", note: "١ رجب ١٤٤٨ الخميس ١٠ ديسمبر ٢٠٢٦" },
+  TN: { d: 0, by: "مفتي الجمهورية التونسية", note: "١ رجب ١٤٤٨ الخميس ١٠ ديسمبر ٢٠٢٦" },
+  PK: { d: -1, by: "لجنة رؤية الهلال المركزية — باكستان", note: "١ رجب ١٤٤٨ الجمعة ١١ ديسمبر ٢٠٢٦" },
+  MA: { d: -1, by: "وزارة الأوقاف والشؤون الإسلامية — المغرب", note: "فاتح رجب ١٤٤٨ الجمعة ١١ ديسمبر ٢٠٢٦", src: "https://www.habous.gov.ma/" },
+  OM: { d: -1, by: "وزارة الأوقاف والشؤون الدينية — عُمان", note: "غرة رجب ١٤٤٨ الجمعة ١١ ديسمبر ٢٠٢٦" },
+  JO: { d: -1, by: "مفتي المملكة الأردنية الهاشمية", note: "غرة رجب ١٤٤٨ الجمعة ١١ ديسمبر ٢٠٢٦" },
+  MY: { d: -1, by: "إدارة الشؤون الإسلامية الماليزية (JAKIM)", note: "١ رجب ١٤٤٨ الجمعة ١١ ديسمبر ٢٠٢٦" },
+  ZA: { d: -1, by: "مجلس علماء جنوب أفريقيا (UUCSA) / المجلس القضائي الإسلامي", note: "١ رجب ١٤٤٨ الجمعة ١١ ديسمبر ٢٠٢٦" }
+};
+
+// فوارق التقويم الهجري حسب كود الدولة (بالأيام عن أم القرى)
+const HIJRI_ADJUST_BY_COUNTRY = {};
+for (const _cc in HIJRI_CALENDAR) HIJRI_ADJUST_BY_COUNTRY[_cc] = HIJRI_CALENDAR[_cc].d;
 
 function countryCodeFor(countryName) {
   if (!countryName) return "";
@@ -117,4 +149,26 @@ function authorityFor(countryName) {
 function hijriAdjustFor(countryName) {
   const code = countryCodeFor(countryName) || APP.countryCode || "";
   return HIJRI_ADJUST_BY_COUNTRY[code] || 0;
+}
+
+// جهة التقويم الهجري لدولة معيّنة (أو أم القرى إن لم تُعاير)
+function hijriCalendarFor(countryName) {
+  const code = countryCodeFor(countryName) || APP.countryCode || "";
+  return HIJRI_CALENDAR[code] || { d: 0, by: "تقويم أم القرى — مكة المكرمة", src: "https://www.ummulqura.org.sa/" };
+}
+
+// الفارق المطبَّق فعليًا: تعديل المستخدم اليدوي إن وُجد، وإلا تقويم الدولة
+function effectiveHijriOffset() {
+  if (typeof APP === "undefined") return 0;
+  if (APP.hijriManual) return APP.hijriOffset || 0;
+  return hijriAdjustFor(APP.country || APP.countryCode || "");
+}
+
+// نص يوضح مصدر التاريخ الهجري المعروض
+function hijriOffsetLabel() {
+  if (typeof APP !== "undefined" && APP.hijriManual) {
+    const o = APP.hijriOffset || 0;
+    return "يدوي " + (o > 0 ? "+" : "") + o + " يوم";
+  }
+  return "تلقائي — " + hijriCalendarFor((typeof APP !== "undefined" ? APP.country || APP.countryCode : "") || "").by;
 }
