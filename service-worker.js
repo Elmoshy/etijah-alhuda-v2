@@ -23,9 +23,6 @@ self.addEventListener('install', event => {
   })());
 });
 
-// الصفحات التي تعرف كيف تحدّث نفسها تردّ بإقرار، فنتركها ولا نُعيد تحميلها قسرًا
-const ACKED = new Set();
-
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     // حذف كل كاشات النسخ القديمة
@@ -37,21 +34,14 @@ self.addEventListener('activate', event => {
     const all = await self.clients.matchAll({ type: 'window' });
     all.forEach(client => client.postMessage({ type: 'SW_ACTIVATED', version: CACHE }));
 
-    // ترقية من نسخة سابقة: الصفحة القديمة لا تعرف كيف تحدّث نفسها،
-    // فنعيد تحميلها نحن حتى لا يبقى المستخدم على بناء قديم.
-    if (stale.length && all.length) {
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      await Promise.all(all.map(client => {
-        if (ACKED.has(client.id)) return null;
-        return client.navigate(client.url).catch(() => null);
-      }));
-    }
+    // لا نعيد تحميل الصفحات قسرًا من هنا: الصفحة الحديثة تعيد تحميل نفسها عند
+    // controllerchange، والصفحة القديمة تصل إلى النسخة الجديدة عند فتحها التالي
+    // لأن التنقّل أصبح من الشبكة أولًا.
   })());
 });
 
 self.addEventListener('message', event => {
   const data = event.data || {};
-  if (data.type === 'ACK_ACTIVATED' && event.source && event.source.id) ACKED.add(event.source.id);
   if (data.type === 'SKIP_WAITING') self.skipWaiting();
   if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
     event.ports[0].postMessage({ version: CACHE.replace(CACHE_PREFIX, ''), cache: CACHE });
