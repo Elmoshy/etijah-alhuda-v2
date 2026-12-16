@@ -188,6 +188,15 @@ async function scrollToAyah(el) {
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   el.scrollIntoView({ behavior: "smooth", block: "center" });
   highlightAyah(el);
+  // تصحيح الموضع بعد استقرار الخطوط والتنسيق (قد يتغيّر الارتفاع بعد التحميل)
+  setTimeout(() => {
+    if (!document.body.contains(el)) return;
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    if (r.top < vh * 0.1 || r.bottom > vh * 0.95) {
+      el.scrollIntoView({ behavior: "auto", block: "center" });
+    }
+  }, 700);
 }
 
 function highlightAyah(el) {
