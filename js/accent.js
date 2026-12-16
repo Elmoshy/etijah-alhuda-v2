@@ -3,13 +3,15 @@
 // ════════════════════════════════════════════════════
 // لكل لون متغيّراته في atelier.css (body[data-accent="…"])، ولونان:
 // نسخة فاتحة للمظهر الفاتح ونسخة مضيئة للمظهر الداكن، حتى يبقى التباين مقروءًا.
+// درجات الألوان الست. قيم swatch مأخوذة من palette.css نفسه
+// (--ac لكل لون) حتى تعرض النقطة اللون الحقيقي الذي سيطبَّق.
 const ACCENTS = [
-  { id: "emerald", name: "زمردي", swatch: "#236750" },
-  { id: "teal", name: "فيروزي", swatch: "#1a6673" },
-  { id: "indigo", name: "نيلي", swatch: "#2f4a86" },
-  { id: "plum", name: "أرجواني", swatch: "#6b3f7a" },
-  { id: "rose", name: "وردي", swatch: "#8c3b52" },
-  { id: "amber", name: "عنبري", swatch: "#8a5a1e" }
+  { id: "emerald", name: "زمردي", swatch: "#2f745b" },
+  { id: "teal", name: "فيروزي", swatch: "#316772" },
+  { id: "indigo", name: "نيلي", swatch: "#2e3c76" },
+  { id: "plum", name: "أرجواني", swatch: "#62366d" },
+  { id: "rose", name: "وردي", swatch: "#713342" },
+  { id: "amber", name: "عنبري", swatch: "#77542c" }
 ];
 
 function currentAccent() {

@@ -1,0 +1,391 @@
+/* ═══════════════════════════════════════════════════════════════
+   theme.css — طبقة أخيرة: تُحمَّل بعد palette.css
+   كل لون هنا من متغيّرات لوحة لون التمييز، لا لون ثابت.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. خلفية الصفحة: تدرّج من صبغة التمييز إلى الخلفية ── */
+body {
+  background:
+    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--ac4) 60%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--bg-tint) 0, var(--bg) 420px);
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+
+.topbar {
+  border-bottom-color: var(--divider);
+}
+
+/* ── 2. حلقة التركيز ── */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* ── 3. المصحف: كل آية وحدها بمساحة مريحة ── */
+#qp-reader {
+  max-width: 880px;
+}
+
+#ayahWrap {
+  padding: 0 12px 44px;
+}
+
+.mushaf-leaf {
+  position: relative;
+  padding: clamp(30px, 5vw, 56px) clamp(22px, 4.6vw, 52px) clamp(26px, 4.4vw, 46px);
+  border: 1px solid color-mix(in srgb, var(--paper-line) 62%, transparent);
+  outline: none;
+  border-radius: 16px;
+  background:
+    radial-gradient(140% 70% at 50% -10%, color-mix(in srgb, var(--paper-tint) 38%, transparent), transparent 72%),
+    var(--paper);
+  box-shadow: var(--sh);
+}
+
+/* إطار داخلي رقيق بعيد عن النص */
+.mushaf-leaf::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--paper-line) 34%, transparent);
+  border-radius: 11px;
+  pointer-events: none;
+}
+
+.mushaf-leaf .surah-header-reader {
+  margin: 0 0 22px;
+  padding: 10px 34px;
+  border-block: 1px solid color-mix(in srgb, var(--paper-line) 55%, transparent);
+  border-inline: 0;
+  color: var(--paper-ink);
+  background: transparent;
+}
+
+.mushaf-leaf .bismillah {
+  margin: 4px 0 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--paper-ink) 88%, var(--paper-line));
+}
+
+.verse-flow {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  text-align: start;
+  direction: rtl;
+  font: 400 var(--reader-size, 30px) / 2.2 var(--qf);
+  word-spacing: .02em;
+}
+
+/* الآية: نص في عمود، والمدالية في عمود مستقل فلا تصطدم به أبدًا */
+.ayah-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: .5em;
+  padding-block: 1.02em;
+  padding-inline: .12em;
+  border-radius: 10px;
+  scroll-margin-block-start: 148px;
+  transition: background-color .25s ease;
+}
+
+.ayah-block + .ayah-block {
+  border-top: 1px solid color-mix(in srgb, var(--paper-line) 26%, transparent);
+}
+
+.ayah-block .ayah-text {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: break-word;
+}
+
+.ayah-block .ayah-marker {
+  align-self: end;
+  margin-block-end: .12em;
+  font: 700 .42em/1 var(--ff);
+  display: grid;
+  place-items: center;
+  inline-size: 2.1em;
+  block-size: 2.1em;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, var(--paper-line) 75%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper-line) 16%, transparent);
+  color: var(--paper-ink);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.ayah-block.bookmarked .ayah-marker {
+  background: var(--paper-ink);
+  border-color: var(--paper-ink);
+  color: var(--paper);
+}
+
+.ayah-block.bookmarked,
+.ayah-block.ayah-highlight {
+  background: color-mix(in srgb, var(--paper-tint) 46%, transparent);
+}
+
+.ayah-block.ayah-highlight {
+  background: color-mix(in srgb, var(--ac4) 70%, transparent);
+}
+
+/* الهاتف: خط أوضح ومساحات أوسع بين الآيات */
+@media (max-width: 480px) {
+  #ayahWrap {
+    padding: 0 8px 40px;
+  }
+
+  .mushaf-leaf {
+    padding: 26px 17px 24px;
+    border-radius: 14px;
+  }
+
+  .mushaf-leaf::before {
+    inset: 6px;
+    border-radius: 10px;
+  }
+
+  .verse-flow {
+    font-size: var(--reader-size, 28px);
+    line-height: 2.16;
+  }
+
+  .ayah-block {
+    padding-block: .92em;
+    column-gap: .34em;
+  }
+
+  .mushaf-leaf .surah-header-reader {
+    margin-bottom: 18px;
+    padding: 8px 26px;
+  }
+}
+
+/* ── 4. القبلة ── */
+.qibla-compass {
+  position: relative;
+  width: min(86vw, 330px);
+  aspect-ratio: 1;
+  margin: 6px auto 0;
+}
+
+.qibla-compass canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, var(--sf2), var(--sf));
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--shadow) 26%, transparent),
+    inset 0 0 0 1px var(--bd);
+}
+
+.qibla-index {
+  position: absolute;
+  inset-inline-start: 50%;
+  top: -9px;
+  translate: -50% 0;
+  width: 0;
+  height: 0;
+  border-inline: 9px solid transparent;
+  border-top: 15px solid var(--ac);
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--shadow) 40%, transparent));
+}
+
+.qibla-status {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--bd);
+  background: var(--sf);
+  color: var(--tx2);
+  font-size: 13px;
+  line-height: 1.8;
+  display: grid;
+  gap: 6px;
+}
+
+.qibla-status strong {
+  color: var(--ac);
+}
+
+.qibla-status.aligned {
+  border-color: var(--ac);
+  background: var(--ac4);
+  color: var(--tx);
+}
+
+.qibla-status .qibla-alert {
+  display: none;
+  font-weight: 800;
+  color: var(--ac2);
+}
+
+.qibla-status.aligned .qibla-alert {
+  display: block;
+}
+
+.qibla-hint {
+  color: var(--tx3);
+  font-size: 12px;
+}
+
+/* ── 5. الإصدار والتحديث ── */
+.version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--divider);
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--tx3);
+}
+
+.version-row b {
+  color: var(--ac);
+  font-variant-numeric: tabular-nums;
+}
+
+.update-note {
+  font-size: 11px;
+  color: var(--tx3);
+  margin-top: 6px;
+  line-height: 1.7;
+}
+
+.update-banner {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(var(--bot) + 10px);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--ac);
+  background: var(--sf);
+  color: var(--tx);
+  box-shadow: var(--sh);
+  font-size: 13px;
+}
+
+.update-banner button {
+  border: 0;
+  border-radius: 10px;
+  padding: 7px 14px;
+  background: var(--ac2);
+  color: var(--on-ac);
+  font: 700 12px var(--ff);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ayah-block,
+  .qibla-compass canvas {
+    transition: none;
+  }
+}
+
+/* ── 6. مشغّل التلاوة: شريط تقدّم ووقت حقيقي ── */
+.player-progress {
+  color: var(--tx3);
+}
+
+.player-progress span {
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.player-progress input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 100px;
+  background: linear-gradient(90deg,
+      var(--ac) 0 var(--seek-pct, 0%),
+      color-mix(in srgb, var(--ac) 22%, var(--sf3)) var(--seek-pct, 0%) 100%);
+  cursor: pointer;
+  direction: ltr;
+}
+
+.player-progress input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ac2);
+  border: 2px solid var(--sf);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow) 40%, transparent);
+}
+
+.player-progress input[type="range"]::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--sf);
+  border-radius: 50%;
+  background: var(--ac2);
+}
+
+.player-progress input[type="range"]:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.player-status {
+  margin-top: 9px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--tx3);
+  text-align: center;
+}
+
+.player-status.is-error {
+  color: var(--rd);
+}
+
+/* ── 7. زخرفة البطل: ترث ألوان لون التمييز بدل الأخضر الثابت ── */
+.hero-art {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 96%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: .9;
+}
+
+.welcome {
+  background: var(--hero1);
+}
+
+/* زر تحديد الموقع: نصّه على خلفية التمييز لا بلونها */
+.qibla-station .btn-find-qibla {
+  background: var(--ac2);
+  color: var(--on-ac);
+  border: 0;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.qibla-station .btn-find-qibla i {
+  color: var(--on-ac);
+}

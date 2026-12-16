@@ -1,11 +1,11 @@
 // Deploy the same-origin app shell as one unit. Prayer lookups and streams remain online services.
 const ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = `etijah:${ROOT.pathname}:`;
-const CACHE = CACHE_PREFIX + '9.1.0';
+const CACHE = CACHE_PREFIX + '10.0.0';
 const SHELL = [
-  'index.html', 'style.css', 'atelier.css', 'icon.png', 'manifest.json',
+  'index.html', 'style.css', 'atelier.css', 'palette.css', 'theme.css', 'icon.png', 'manifest.json',
   'js/adhkar.js', 'js/adhkar_data.js', 'js/accent.js', 'js/calendar.js', 'js/data.js',
-  'js/daily_ayah.js', 'js/location_picker.js', 'js/motion.js',
+  'js/daily_ayah.js', 'js/location_picker.js', 'js/motion.js', 'js/sw.js', 'js/version.js',
   'js/navigation.js', 'js/prayers.js', 'js/qibla.js', 'js/quran.js', 'js/quran_data.js',
   'js/quran-uthmani.js', 'js/radio.js', 'js/settings.js', 'js/state.js', 'js/tasbih.js',
   'vendor/anime.min.js', 'vendor/icons.css', 'vendor/fa-solid-900.woff2', 'vendor/fa-regular-400.woff2',
@@ -14,30 +14,87 @@ const SHELL = [
 ];
 const shellIndex = new Set(SHELL.map(path => new URL(path, ROOT).href));
 const indexURL = new URL('index.html', ROOT).href;
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(SHELL.map(path => new Request(new URL(path, ROOT), { cache: 'reload' })));
-    await self.skipWaiting();
+    await self.skipWaiting();   // لا ننتظر إغلاق التبويبات: النسخة الجديدة تتولّى فورًا
   })());
 });
+
+// الصفحات التي تعرف كيف تحدّث نفسها تردّ بإقرار، فنتركها ولا نُعيد تحميلها قسرًا
+const ACKED = new Set();
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
+    // حذف كل كاشات النسخ القديمة
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key)));
+    const stale = keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE);
+    await Promise.all(stale.map(key => caches.delete(key)));
     await self.clients.claim();
+    // إبلاغ الصفحات المفتوحة بالنسخة العاملة
+    const all = await self.clients.matchAll({ type: 'window' });
+    all.forEach(client => client.postMessage({ type: 'SW_ACTIVATED', version: CACHE }));
+
+    // ترقية من نسخة سابقة: الصفحة القديمة لا تعرف كيف تحدّث نفسها،
+    // فنعيد تحميلها نحن حتى لا يبقى المستخدم على بناء قديم.
+    if (stale.length && all.length) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      await Promise.all(all.map(client => {
+        if (ACKED.has(client.id)) return null;
+        return client.navigate(client.url).catch(() => null);
+      }));
+    }
   })());
 });
+
+self.addEventListener('message', event => {
+  const data = event.data || {};
+  if (data.type === 'ACK_ACTIVATED' && event.source && event.source.id) ACKED.add(event.source.id);
+  if (data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: CACHE.replace(CACHE_PREFIX, ''), cache: CACHE });
+  }
+});
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
   url.search = '';
-  // Once installed, use a single version of the shell. Browser worker updates install the next one.
   const isAppEntry = request.mode === 'navigate' && (url.href === ROOT.href || url.href === indexURL);
-  if (!isAppEntry && !shellIndex.has(url.href)) return;
+
+  // صفحة التطبيق: الشبكة أولًا حتى لا يبقى المستخدم على نسخة قديمة، والكاش عند انقطاع الشبكة
+  if (isAppEntry) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(new Request(indexURL, { cache: 'no-store' }));
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE);
+          cache.put(indexURL, fresh.clone());
+          return fresh;
+        }
+        throw new Error('bad response');
+      } catch (e) {
+        const cache = await caches.open(CACHE);
+        const hit = await cache.match(indexURL);
+        if (hit) return hit;
+        return fetch(request);
+      }
+    })());
+    return;
+  }
+
+  if (!shellIndex.has(url.href)) return;
+
+  // ملفات الواجهة: من الكاش (نفس نسخة عامل الخدمة)، ثم الشبكة
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    return (await cache.match(isAppEntry ? indexURL : url.href)) || fetch(request);
+    const hit = await cache.match(url.href);
+    if (hit) return hit;
+    const fresh = await fetch(request);
+    if (fresh && fresh.ok) cache.put(url.href, fresh.clone());
+    return fresh;
   })());
 });

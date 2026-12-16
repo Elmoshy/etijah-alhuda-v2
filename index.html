@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="vendor/icons.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="atelier.css">
+  <link rel="stylesheet" href="palette.css">
+  <link rel="stylesheet" href="theme.css">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#123c36">
+  <meta name="theme-color" content="#183c2f">
   <meta name="description" content="اتجاه الهدى · مواقيت الصلاة، القرآن الكريم كاملًا دون إنترنت، الأذكار، السبحة، القبلة والتقويم الهجري.">
   <link rel="apple-touch-icon" href="icon.png">
 </head>
@@ -60,6 +62,30 @@
     <!-- ══ الرئيسية ══ -->
     <div class="page active" id="page-home">
       <section class="welcome daily-ayah" aria-labelledby="dailyAyahLabel">
+        <svg class="hero-art" viewBox="0 0 560 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="heroDots" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M20 0 40 20 20 40 0 20Z M20 10 30 20 20 30 10 20Z" fill="none" stroke="var(--hero-gold)" stroke-width=".5" opacity=".45"/>
+            </pattern>
+          </defs>
+          <path fill="url(#heroDots)" d="M0 0h560v300H0z" opacity=".3"/>
+          <g fill="none" stroke="var(--hero-gold)" stroke-width="1.2" opacity=".55">
+            <path d="M152 294V143c0-61 69-97 128-132 59 35 128 71 128 132v151z"/>
+            <path d="M171 294V147c0-53 58-83 109-114 51 31 109 61 109 114v147z"/>
+            <path d="M191 294V153c0-44 47-72 89-98 42 26 89 54 89 98v141z"/>
+          </g>
+          <path fill="var(--hero-line)" opacity=".55" d="M192 294V153c0-39 45-70 88-96 43 26 88 57 88 96v141z"/>
+          <circle cx="298" cy="124" r="33" fill="var(--hero-gold)" opacity=".8"/>
+          <path fill="var(--hero-line)" opacity=".9" d="M312 92c-32 2-38 49-6 64 18-4 28-15 28-32 0-14-9-28-22-32z"/>
+          <path fill="var(--hero-chip)" opacity=".85" d="m192 220 176-19v93H192z"/>
+          <path fill="var(--hero2)" opacity=".9" d="M192 246h24v-44h-4l9-13 9 13h-4v44h15v-25c0-17 17-25 39-42 21 17 39 25 39 42v25h15v-53h-4l9-13 9 13h-4v53h24v48H192z"/>
+          <path fill="none" stroke="var(--hero-gold)" opacity=".45" d="M280 179v-10m-7 125v-44c0-7 4-12 7-15 3 3 7 8 7 15v44"/>
+          <g fill="var(--hero-gold)" opacity=".8">
+            <path d="m259 107 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+            <circle cx="334" cy="155" r="1.8"/>
+            <circle cx="234" cy="147" r="1.8"/>
+          </g>
+        </svg>
         <div class="welcome-inner daily-ayah-inner">
           <div class="welcome-copy">
             <p class="eyebrow" id="dailyAyahLabel"><span></span> آية اليوم</p>
@@ -178,7 +204,14 @@
         <div class="qibla-symbol" aria-hidden="true"><span>ش</span><i class="fa-solid fa-compass"></i></div>
         <button onclick="findQibla()" class="btn-find-qibla"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> تحديد الموقع وإظهار القبلة</button>
         <div id="qiblaResult" role="status"></div>
-        <div id="compassWrap" style="display:none"><canvas id="compassCanvas" width="260" height="260" aria-label="بوصلة القبلة"></canvas><div id="qiblaInfo"></div></div>
+        <div id="compassWrap" style="display:none">
+          <div class="qibla-compass">
+            <span class="qibla-index" aria-hidden="true"></span>
+            <canvas id="compassCanvas" width="330" height="330" role="img"
+              aria-label="بوصلة: الإبرة تشير إلى الشمال، وعلامة الكعبة تدور مع اتجاه هاتفك"></canvas>
+          </div>
+          <div id="qiblaStatus" class="qibla-status" role="status" aria-live="polite"></div>
+        </div>
       </div>
     </div>
 
@@ -380,7 +413,12 @@
             </div>
             <p style="font-weight:700">اتجاه الهدى</p>
             <p style="color:var(--tx3);font-size:12px">مواقيت الصلاة · القرآن الكريم · الأذكار · السبحة · التقويم</p>
-            <p style="color:var(--ac);font-size:12px;margin-top:4px">الإصدار 9.1</p>
+            <div class="version-row">
+              <span>نسخة التطبيق</span>
+              <b id="appVersion">—</b>
+            </div>
+            <button class="btn-reset-off" type="button" onclick="forceUpdateApp()">تحديث التطبيق الآن</button>
+            <p class="update-note">يُنزّل أحدث نسخة ويمسح الملفات القديمة من الذاكرة المؤقتة. التطبيق المثبّت يتحدّث تلقائيًا عند فتحه.</p>
             <div class="copyright-line">© 2026 Abdullah Elmoshy. جميع الحقوق محفوظة.</div>
           </div>
         </div>
@@ -457,15 +495,8 @@
   <script src="js/settings.js"></script>
   <script src="js/accent.js"></script>
   <script src="js/location_picker.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js')
-          .then(reg => console.log('Service Worker: Registered'))
-          .catch(err => console.log(`Service Worker: Error: ${err}`));
-      });
-    }
-  </script>
+  <script src="js/version.js"></script>
+  <script src="js/sw.js"></script>
 </body>
 
 </html>
