@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="اتجاه الهدى">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f745b"/>
+      <stop offset="1" stop-color="#183c2f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <g fill="#9be8cc">
+    <path d="M32 13c-6.6 5.4-10.4 10.2-10.4 15.6 0 4.6 4.2 7.4 10.4 7.4s10.4-2.8 10.4-7.4C42.4 23.2 38.6 18.4 32 13z"/>
+    <path d="M32 8.6a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2z"/>
+    <rect x="9" y="26" width="4.6" height="25" rx="2.3"/>
+    <path d="M11.3 20.6c1.5 1.4 2.3 2.6 2.3 3.9 0 1.2-1 2-2.3 2s-2.3-.8-2.3-2c0-1.3.8-2.5 2.3-3.9z"/>
+    <rect x="50.4" y="26" width="4.6" height="25" rx="2.3"/>
+    <path d="M52.7 20.6c1.5 1.4 2.3 2.6 2.3 3.9 0 1.2-1 2-2.3 2s-2.3-.8-2.3-2c0-1.3.8-2.5 2.3-3.9z"/>
+    <path d="M20 36h24a3 3 0 0 1 3 3v12H17V39a3 3 0 0 1 3-3z"/>
+  </g>
+  <path d="M28 51v-9a4 4 0 0 1 8 0v9z" fill="#183c2f"/>
+</svg>
