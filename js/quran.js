@@ -181,6 +181,11 @@ function readerNavBtns(prevFn, prevLabel, nextFn, nextLabel) {
 
 let readerRevision = 0;
 let readerReturnFocus = null;
+let readerLastPage = null;
+// الحجم الافتراضي يبدأ أصغر على الهاتف حتى يأخذ النص مساحة مريحة داخل الإطار
+function defaultReaderSize() {
+  return window.matchMedia('(max-width: 480px)').matches ? 27 : 32;
+}
 function openReader(title) {
   if (document.getElementById('qp-reader').style.display === 'none') readerReturnFocus = document.activeElement;
   document.getElementById('qp-main').style.display = 'none';
@@ -188,7 +193,7 @@ function openReader(title) {
   document.getElementById('rdrTitle').textContent = title;
   const wrap = document.getElementById('ayahWrap');
   wrap.replaceChildren();
-  wrap.style.setProperty('--reader-size', (Number(localStorage.getItem('quran_fsize')) || 32) + 'px');
+  wrap.style.setProperty('--reader-size', (Number(localStorage.getItem('quran_fsize')) || defaultReaderSize()) + 'px');
   readerScrollTop();
   return wrap;
 }
@@ -263,8 +268,10 @@ async function loadPage(pNum, bookmark) {
       pNum < 604 ? () => loadPage(pNum + 1) : null, "الصفحة التالية"
     ));
     const target = bookmark && document.getElementById(`ayah-p-${pNum}-${bookmark.surah}-${bookmark.ayah}`);
+    const direction = readerLastPage === null ? 1 : Math.sign(pNum - readerLastPage);
+    readerLastPage = pNum;
     if (target) scrollToAyah(target);
-    else { HudaMotion.reader(leaf); readerScrollTop(); }
+    else { HudaMotion.readerTurn(leaf, direction || 1); readerScrollTop(); }
 
   } catch (err) {
     if (revision !== readerRevision) return;
@@ -344,6 +351,7 @@ function setReaderBookmark(key, rowId) {
 }
 function closeReader() {
   readerRevision++;
+  readerLastPage = null;
   document.getElementById('qp-main').style.display = 'block';
   document.getElementById('qp-reader').style.display = 'none';
   document.getElementById('ayahWrap').replaceChildren();
@@ -351,8 +359,8 @@ function closeReader() {
   readerReturnFocus?.focus({ preventScroll: true });
 }
 function changeFontSize(delta) {
-  const current = Number(localStorage.getItem('quran_fsize')) || 32;
-  const size = Math.min(48, Math.max(20, current + delta));
+  const current = Number(localStorage.getItem('quran_fsize')) || defaultReaderSize();
+  const size = Math.min(46, Math.max(20, current + delta));
   localStorage.setItem('quran_fsize', size);
   document.getElementById('ayahWrap').style.setProperty('--reader-size', size + 'px');
 }

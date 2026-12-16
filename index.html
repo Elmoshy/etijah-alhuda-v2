@@ -14,7 +14,14 @@
   <link rel="apple-touch-icon" href="icon.png">
 </head>
 
-<body class="light" data-screen="home">
+<body class="light" data-screen="home" data-accent="emerald">
+  <script>
+    // تطبيق لون التمييز المحفوظ قبل رسم الصفحة حتى لا يظهر اللون الافتراضي أولًا
+    try {
+      var savedAccent = localStorage.getItem('accent');
+      if (savedAccent) document.body.setAttribute('data-accent', savedAccent);
+    } catch (e) { }
+  </script>
 
   <audio id="radioAudio" preload="none"></audio>
 
@@ -52,11 +59,12 @@
 
     <!-- ══ الرئيسية ══ -->
     <div class="page active" id="page-home">
-      <section class="welcome" aria-labelledby="homeTitle">
-        <div class="welcome-inner">
+      <section class="welcome daily-ayah" aria-labelledby="dailyAyahLabel">
+        <div class="welcome-inner daily-ayah-inner">
           <div class="welcome-copy">
-            <p class="eyebrow"><span></span> ورد اليوم</p>
-            <h1 id="homeTitle">يومك مع الهدى</h1>
+            <p class="eyebrow" id="dailyAyahLabel"><span></span> آية اليوم</p>
+            <p class="daily-ayah-text" id="dailyAyahText">—</p>
+            <p class="daily-ayah-ref" id="dailyAyahRef"></p>
             <div class="hero-date-row"><span id="heroHijri"></span><span class="date-divider" aria-hidden="true"></span><span id="heroGreg"></span></div>
             <div class="hero-location" id="heroLocation"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> لم تُحدَّد مدينة</div>
           </div>
@@ -79,8 +87,14 @@
         <div class="section-top">
           <div><p class="eyebrow">الصلوات الخمس والشروق</p><h2 id="prayerTitle">مواقيت الصلاة</h2></div>
           <div class="city-fields">
-            <label>الدولة<select class="sel" id="countrySelect" onchange="onCountryChange()"><option value="">اختر الدولة</option></select></label>
-            <label>المدينة<select class="sel" id="citySelect" onchange="onCityChange()"><option value="">اختر المدينة</option></select></label>
+            <div class="city-field">
+              <span class="city-label" id="countryLabel">الدولة</span>
+              <button type="button" class="city-value" id="countryValue" aria-labelledby="countryLabel countryValue" onclick="openLocationPicker('country')">اختر الدولة</button>
+            </div>
+            <div class="city-field">
+              <span class="city-label" id="cityLabel">المدينة</span>
+              <button type="button" class="city-value" id="cityValue" aria-labelledby="cityLabel cityValue" onclick="openLocationPicker('city')">اختر المدينة</button>
+            </div>
           </div>
         </div>
         <div id="prayerTimes" aria-live="polite"><div class="prayer-empty"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><strong>المواقيت حسب مدينتك</strong><p>اختر الدولة والمدينة لعرض أوقات الصلاة والعدّاد بتوقيت المدينة.</p></div></div></div>
@@ -294,6 +308,13 @@
             <span>الوضع الداكن / الفاتح</span>
             <button class="btn-toggle" onclick="toggleTheme()">تبديل</button>
           </div>
+          <div class="accent-block">
+            <div class="accent-head">
+              <span>لون التمييز</span>
+              <small id="accentName">زمردي</small>
+            </div>
+            <div class="accent-row" id="accentRow" role="group" aria-label="لون التمييز"></div>
+          </div>
         </div>
 
         <div class="settings-group">
@@ -359,7 +380,7 @@
             </div>
             <p style="font-weight:700">اتجاه الهدى</p>
             <p style="color:var(--tx3);font-size:12px">مواقيت الصلاة · القرآن الكريم · الأذكار · السبحة · التقويم</p>
-            <p style="color:var(--ac);font-size:12px;margin-top:4px">الإصدار 9.0</p>
+            <p style="color:var(--ac);font-size:12px;margin-top:4px">الإصدار 9.1</p>
             <div class="copyright-line">© 2026 Abdullah Elmoshy. جميع الحقوق محفوظة.</div>
           </div>
         </div>
@@ -400,11 +421,27 @@
     </button>
   </nav>
 
+  <!-- Location picker -->
+  <div class="picker-overlay" id="pickerOverlay" hidden>
+    <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="picker-head">
+        <h3 id="pickerTitle">اختر المدينة</h3>
+        <button type="button" class="picker-close" onclick="closeLocationPicker()" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <div class="picker-search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="pickerSearch" placeholder="ابحث بالاسم" autocomplete="off" oninput="filterPicker(this.value)">
+      </div>
+      <div class="picker-list" id="pickerList" role="listbox" aria-labelledby="pickerTitle"></div>
+    </div>
+  </div>
+
   <!-- Radio Toast -->
   <div id="radioToast" class="radio-toast"></div>
 
   <script src="js/adhkar_data.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/daily_ayah.js"></script>
   <script src="js/quran_data.js"></script>
   <script src="vendor/anime.min.js" defer></script>
   <script src="js/motion.js" defer></script>
@@ -418,6 +455,8 @@
   <script src="js/calendar.js"></script>
   <script src="js/qibla.js"></script>
   <script src="js/settings.js"></script>
+  <script src="js/accent.js"></script>
+  <script src="js/location_picker.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

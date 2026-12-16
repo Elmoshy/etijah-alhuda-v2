@@ -58,29 +58,23 @@ function zonedToUtc(y, m, d, hh, mm, tz) {
 function cityDateKey(y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); }
 
 // ════════════════════════════════════════════════════
-//  CITY SELECT
+//  CITY / COUNTRY — نصّ عادي يُفتح منه المنتقي
 // ════════════════════════════════════════════════════
 function fillCountries() {
-  const sel = document.getElementById("countrySelect");
-  Object.keys(COUNTRIES).forEach(c => {
-    const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o);
-  });
+  // القوائم تُبنى عند فتح المنتقي من COUNTRIES، فلا حاجة لملء عناصر مسبقًا
+  updateLocationUI();
 }
 let prayerRequestVersion = 0;
-function onCountryChange(resetCity = true) {
-  const c = document.getElementById("countrySelect").value;
-  if (resetCity) resetPrayerLocation();
-  APP.country = c; localStorage.setItem("country", c);
-  const cSel = document.getElementById("citySelect");
-  cSel.innerHTML = '<option value="">— المدينة —</option>';
-  if (!c) return;
-  Object.keys(COUNTRIES[c].cities).forEach(ct => {
-    const o = document.createElement("option"); o.value = ct; o.textContent = ct; cSel.appendChild(o);
-  });
+function onCountryChange(country) {
+  const next = country === undefined ? APP.country : country;
+  resetPrayerLocation();
+  APP.country = next || "";
+  if (APP.country) localStorage.setItem("country", APP.country);
+  else localStorage.removeItem("country");
+  updateLocationUI();
 }
-function onCityChange() {
-  const city = document.getElementById("citySelect").value;
-  if (!city) { resetPrayerLocation(); return; }
+function onCityChange(city) {
+  if (!city || !APP.country || !COUNTRIES[APP.country]) { resetPrayerLocation(); return; }
   APP.city = city;
   const coords = COUNTRIES[APP.country].cities[city];
   APP.lat = coords[0]; APP.lng = coords[1];
@@ -90,10 +84,24 @@ function onCityChange() {
   localStorage.setItem("lat", APP.lat);
   localStorage.setItem("lng", APP.lng);
   localStorage.setItem("tz", APP.tz || "");
-  updateHeroLocation();
+  updateLocationUI();
   // عند تغيير المدينة: امسح العدّاد والتنبيهات القديمة ثم اجلب المواقيت الجديدة
   clearPrayerState();
   fetchPrayers();
+}
+// نصّ الدولة والمدينة في لوحة المواقيت (بلا أسهم ولا قوائم منسدلة)
+function updateLocationUI() {
+  const countryBtn = document.getElementById("countryValue");
+  const cityBtn = document.getElementById("cityValue");
+  if (countryBtn) {
+    countryBtn.textContent = APP.country || "اختر الدولة";
+    countryBtn.classList.toggle("is-empty", !APP.country);
+  }
+  if (cityBtn) {
+    cityBtn.textContent = APP.city || "اختر المدينة";
+    cityBtn.classList.toggle("is-empty", !APP.city);
+  }
+  updateHeroLocation();
 }
 function updateHeroLocation() {
   const el = document.getElementById('heroLocation');
@@ -109,16 +117,12 @@ function resetPrayerLocation() {
   APP.lat = APP.lng = null;
   for (const key of ['city', 'tz', 'lat', 'lng']) localStorage.removeItem(key);
   clearPrayerState();
-  updateHeroLocation();
+  updateLocationUI();
   document.getElementById('prayerTimes').innerHTML = '<div class="prayer-empty"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><strong>المواقيت حسب مدينتك</strong><p>اختر الدولة والمدينة لعرض أوقات الصلاة والعدّاد بتوقيت المدينة.</p></div></div>';
 }
 
 function restoreSelects() {
-  const cSel = document.getElementById('countrySelect');
-  cSel.value = APP.country;
-  onCountryChange(false);
-  document.getElementById('citySelect').value = APP.city;
-  updateHeroLocation();
+  updateLocationUI();
   if (APP.lat !== null && APP.lng !== null) fetchPrayers();
 }
 

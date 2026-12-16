@@ -1,0 +1,107 @@
+// ════════════════════════════════════════════════════
+//  LOCATION PICKER — اختيار الدولة والمدينة
+// ════════════════════════════════════════════════════
+// الدولة والمدينة تُعرضان كنصّ عادي بلا أسهم. الضغط على النص يفتح منتقيًا
+// (ورقة سفلية على الهاتف، نافذة وسطية على الشاشات الكبيرة) مع بحث بالاسم.
+const PICKER = { kind: "country", items: [], focusBack: null };
+
+// تطبيع عربي للبحث: إزالة التشكيل وتوحيد الألف والياء والتاء المربوطة
+function pickerNormalize(value) {
+  return String(value || "")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function pickerCountries() {
+  return Object.keys(COUNTRIES);
+}
+
+function pickerCities(country) {
+  const entry = country && COUNTRIES[country];
+  return entry ? Object.keys(entry.cities) : [];
+}
+
+function pickerLabelFor(name) {
+  const entry = COUNTRIES[name];
+  return entry && entry.en ? entry.en : "";
+}
+
+function openLocationPicker(kind) {
+  if (kind === "city" && !APP.country) kind = "country";
+  PICKER.kind = kind;
+  PICKER.items = kind === "country" ? pickerCountries() : pickerCities(APP.country);
+  PICKER.focusBack = document.activeElement;
+  const overlay = document.getElementById("pickerOverlay");
+  const title = document.getElementById("pickerTitle");
+  const search = document.getElementById("pickerSearch");
+  if (!overlay) return;
+  title.textContent = kind === "country" ? "اختر الدولة" : "اختر المدينة" + (APP.country ? " · " + APP.country : "");
+  search.value = "";
+  renderPickerList("");
+  overlay.hidden = false;
+  document.body.classList.add("picker-open");
+  requestAnimationFrame(() => {
+    overlay.classList.add("open");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) search.focus({ preventScroll: true });
+  });
+}
+
+function renderPickerList(query) {
+  const list = document.getElementById("pickerList");
+  if (!list) return;
+  const q = pickerNormalize(query);
+  const selected = PICKER.kind === "country" ? APP.country : APP.city;
+  const items = PICKER.items.filter(name => {
+    if (!q) return true;
+    const latin = PICKER.kind === "country" ? pickerLabelFor(name) : "";
+    return pickerNormalize(name).includes(q) || pickerNormalize(latin).includes(q);
+  });
+  if (!items.length) {
+    list.innerHTML = `<div class="picker-empty">لا يوجد اسم مطابق</div>`;
+    return;
+  }
+  list.innerHTML = items.map((name, i) => `
+    <button type="button" class="picker-item${name === selected ? " selected" : ""}" role="option"
+      aria-selected="${name === selected ? "true" : "false"}" data-name="${name}" data-index="${i}">
+      <span class="picker-item-name">${name}</span>
+      <span class="picker-item-meta">${PICKER.kind === "country" ? pickerLabelFor(name) : ""}</span>
+      ${name === selected ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : ""}
+    </button>`).join("");
+  list.querySelectorAll(".picker-item").forEach(button => {
+    button.addEventListener("click", () => {
+      const name = button.dataset.name;
+      if (PICKER.kind === "country") {
+        onCountryChange(name);
+        openLocationPicker("city");
+      } else {
+        onCityChange(name);
+        closeLocationPicker();
+      }
+    });
+  });
+}
+
+function filterPicker(query) {
+  renderPickerList(query);
+}
+
+function closeLocationPicker() {
+  const overlay = document.getElementById("pickerOverlay");
+  if (!overlay || overlay.hidden) return;
+  overlay.classList.remove("open");
+  document.body.classList.remove("picker-open");
+  const hide = () => { overlay.hidden = true; };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) hide();
+  else setTimeout(hide, 180);
+  const back = PICKER.focusBack;
+  PICKER.focusBack = null;
+  if (back && back.focus) back.focus({ preventScroll: true });
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeLocationPicker();
+});

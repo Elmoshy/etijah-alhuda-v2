@@ -43,3 +43,155 @@ body[data-screen=home] .t-center{display:none}body[data-screen=home] .t-actions{
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* Final contrast and spacing on the reader and secondary panels. */
 #ayahWrap{margin-top:0}.t-logo i{color:#f6e2a9;font-size:19px}.ni i{margin-bottom:0}.p-icon{border:0;box-shadow:none}.cal-tab.active,.cal-cell.today{background:#205b47;color:#fff8e8}.cal-cell.today .cal-greg,.cal-cell.today .cal-hijri{color:#fff8e8}.cal-wrap{border-radius:var(--r2);padding-block:12px}.cal-tab:first-child,.cal-tab:last-child{border-radius:10px;margin:0}.cal-tabs{gap:6px}.adhkar-cat{border-radius:12px;margin-bottom:8px;overflow:hidden}.hijri-card-date{font:750 clamp(16px,5vw,23px)/1.45 var(--ff)}
+
+/* ═══════════════════════════════════════════════════════════════
+   9.1 — لوحة ألوان التمييز، آية اليوم، اختيار المدينة كنص،
+         مساحة قراءة المصحف، والحركة
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. ألوان التمييز: لكل لون نسخة فاتحة ونسخة داكنة ── */
+body{--hero1:#123c36;--hero2:#0b2a25;--hero-ink:#fff8e8;--hero-gold:#ebca86;--hero-line:#315448;--hero-chip:#0c2a25}
+body[data-accent=teal]{--ac:#1a6673;--ac2:#12525d;--ac3:#0e4149;--ac4:#d8e9ec;--hero1:#0f4450;--hero2:#092c33;--hero-line:#2b5f68;--hero-chip:#0b353c}
+body[data-accent=indigo]{--ac:#2f4a86;--ac2:#263c6d;--ac3:#1d2f57;--ac4:#dfe4f2;--hero1:#1d3057;--hero2:#14243f;--hero-line:#3a5288;--hero-chip:#17283f}
+body[data-accent=plum]{--ac:#6b3f7a;--ac2:#573264;--ac3:#43264d;--ac4:#eee0f2;--hero1:#43264d;--hero2:#331d3b;--hero-line:#6d4a79;--hero-chip:#331d3b}
+body[data-accent=rose]{--ac:#8c3b52;--ac2:#742f43;--ac3:#5a2434;--ac4:#f3dfe4;--hero1:#5a2434;--hero2:#451b28;--hero-line:#8a4b5b;--hero-chip:#451b28}
+body[data-accent=amber]{--ac:#8a5a1e;--ac2:#714917;--ac3:#573811;--ac4:#f2e5cf;--hero1:#4a3013;--hero2:#38240e;--hero-line:#7d5a2c;--hero-chip:#38240e}
+body.dark[data-accent=teal]{--ac:#8ed2d9;--ac2:#a8dfe4;--ac3:#dff2f4;--ac4:#22464d}
+body.dark[data-accent=indigo]{--ac:#a9bbe6;--ac2:#c0cdf0;--ac3:#e3e8f7;--ac4:#2a3550}
+body.dark[data-accent=plum]{--ac:#cba9d8;--ac2:#dcc3e5;--ac3:#efe3f4;--ac4:#3a2c42}
+body.dark[data-accent=rose]{--ac:#e9a8b8;--ac2:#f0c0cb;--ac3:#f8e1e6;--ac4:#452a33}
+body.dark[data-accent=amber]{--ac:#e0bb84;--ac2:#eccfa2;--ac3:#f5e6cf;--ac4:#45351f}
+
+/* الهوية والأزرار والأشرطة تتبع اللون المختار */
+.t-logo{background:var(--hero1);color:#f5ebcc}
+.welcome{background:var(--hero1);border-color:var(--hero-line)}
+.welcome::before{background:linear-gradient(90deg,var(--hero1) 10%,transparent 57%,var(--hero1) 89%),url(vendor/courtyard.svg) center bottom/auto 99% no-repeat;opacity:.82}
+.welcome .eyebrow{color:var(--hero-gold)}
+.date-divider{background:var(--hero-gold)}
+.hero-location{border-color:var(--hero-line);background:var(--hero-chip);color:var(--hero-ink)}
+.home-status{background:var(--hero-chip);border-color:var(--hero-line)}
+.home-status .countdown-timer,.home-status #heroTime{color:var(--hero-gold)}
+.ni.active,.ni.active i{background:var(--ac4);color:var(--ac3)}
+.tab.active{background:var(--ac4);color:var(--ac3)}
+.btn-toggle:hover,.btn-dst,.btn-alarm-test,.btn-reset-off,.btn-find-qibla{color:var(--ac2)}
+.ayah-row.ayah-highlight{background:var(--ac4)}
+body.dark .ni.active,body.dark .ni.active i,body.dark .tab.active{color:var(--ac)}
+
+/* ── 2. آية اليوم في البطاقة الأولى ── */
+.welcome.daily-ayah{min-height:0}
+.daily-ayah-inner{align-items:center;gap:clamp(16px,3vw,32px)}
+.daily-ayah-inner .welcome-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.daily-ayah-text{
+  margin:0 0 12px;padding-inline-start:15px;
+  font:400 clamp(21px,2.5vw,33px)/1.95 var(--qf);
+  color:var(--hero-ink);text-align:start;text-wrap:pretty;
+  border-inline-start:2px solid var(--hero-gold);
+}
+.daily-ayah-ref{margin:0 0 14px;padding-inline-start:17px;font:700 12px/1.6 var(--ff);color:var(--hero-gold);letter-spacing:.01em}
+.daily-ayah-inner .hero-date-row{margin-bottom:10px;color:#e4e7d5}
+
+/* ── 3. الدولة والمدينة كنصّ عادي بلا أسهم ── */
+.city-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.city-field{display:grid;gap:3px;min-width:0}
+.city-label{font-size:10px;font-weight:760;color:var(--tx3);padding-inline-start:2px}
+.city-value{
+  appearance:none;-webkit-appearance:none;width:100%;min-height:38px;padding:6px 11px;
+  border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);
+  font:700 13px/1.45 var(--ff);text-align:start;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:border-color .2s ease,background-color .2s ease;
+}
+.city-value:hover,.city-value:focus-visible{border-color:var(--ac);background:var(--sf2)}
+.city-value.is-empty{color:var(--tx3);font-weight:600}
+
+/* ── 4. منتقي الدولة والمدينة ── */
+.picker-overlay{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;background:#0b1a1580;opacity:0;transition:opacity .18s ease}
+.picker-overlay.open{opacity:1}
+.picker-sheet{width:min(520px,100%);max-height:min(80vh,660px);display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--bd);border-radius:20px 20px 0 0;box-shadow:0 -18px 50px #0003;transform:translateY(16px);transition:transform .22s ease;overflow:hidden}
+.picker-overlay.open .picker-sheet{transform:none}
+.picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px 9px}
+.picker-head h3{font-size:17px;font-weight:830;color:var(--tx)}
+.picker-close{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx2);display:grid;place-items:center;cursor:pointer}
+.picker-close:hover{color:var(--ac);border-color:var(--ac)}
+.picker-search{display:flex;align-items:center;gap:8px;margin:0 16px 10px;padding:0 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg)}
+.picker-search i{color:var(--tx3);font-size:12px}
+.picker-search input{flex:1;border:0;background:transparent;color:var(--tx);min-height:42px;outline:none;font:600 14px/1.4 var(--ff)}
+.picker-list{overflow-y:auto;padding:2px 8px calc(14px + env(safe-area-inset-bottom));display:grid;gap:2px}
+.picker-item{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:var(--tx);font:600 14px/1.4 var(--ff);text-align:start;cursor:pointer}
+.picker-item:hover,.picker-item:focus-visible{background:var(--sf2)}
+.picker-item.selected{background:var(--ac4);color:var(--ac3)}
+.picker-item.selected .picker-item-meta{color:var(--ac2)}
+.picker-item.selected i{color:var(--ac2);font-size:12px}
+.picker-item-meta{font-size:11px;color:var(--tx3);font-weight:600}
+.picker-empty{padding:26px 14px;text-align:center;color:var(--tx3);font-size:13px}
+body.picker-open{overflow:hidden}
+@media(min-width:700px){.picker-overlay{align-items:center}.picker-sheet{border-radius:18px;max-height:min(70vh,620px)}}
+
+/* ── 5. منتقي لون التمييز في الإعدادات ── */
+.accent-block{margin-top:13px;padding-top:13px;border-top:1px solid var(--bd)}
+.accent-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.accent-head span{font-size:13px;color:var(--tx2)}
+.accent-head small{font-size:11px;font-weight:800;color:var(--ac)}
+.accent-row{display:flex;flex-wrap:wrap;gap:8px}
+.accent-swatch{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:100px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx2);font:700 11px/1 var(--ff);cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,color .18s ease}
+.accent-swatch .accent-dot{width:15px;height:15px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #00000026}
+.accent-swatch:hover{border-color:var(--swatch);color:var(--tx)}
+.accent-swatch.selected{border-color:var(--swatch);color:var(--tx);box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--swatch)}
+.accent-swatch.selected .accent-label{font-weight:800}
+
+/* ── 6. مساحة قراءة المصحف: تنفّس للنص وفصل واضح بين الآيات ── */
+#ayahWrap{padding:10px 0 20px;perspective:1400px}
+.mushaf-leaf{
+  padding:clamp(28px,5.2vw,58px) clamp(20px,4.4vw,50px);
+  border:4px double var(--paper-line);border-radius:12px;
+  transform-style:preserve-3d;backface-visibility:hidden;
+}
+.mushaf-leaf .surah-header-reader{font:400 clamp(23px,3vw,29px)/1.7 var(--qf);margin:0 0 16px;padding:6px 26px}
+.mushaf-leaf .bismillah{font:400 clamp(19px,2.4vw,23px)/1.85 var(--qf);margin:6px 0 18px}
+.verse-flow{
+  margin:0;text-align:start;direction:rtl;
+  font:400 var(--reader-size,32px)/2.1 var(--qf);
+  word-spacing:.02em;
+}
+.mushaf-leaf .ayah-row{
+  display:block;padding:0;margin:0;border:0;border-radius:8px;
+  padding-block:.36em;line-height:2.08;
+  transition:background-color .25s ease;
+}
+.mushaf-leaf .ayah-row + .ayah-row{border-top:1px solid #b3966540}
+.mushaf-leaf .ayah-text{display:inline}
+.mushaf-leaf .ayah-marker{
+  font:700 .40em/1 var(--ff);color:var(--paper-ink);
+  display:inline-grid;place-items:center;
+  width:1.9em;height:1.9em;min-width:0;min-height:0;
+  margin-inline:.5em .08em;vertical-align:.14em;
+  border:1.5px solid var(--paper-line);border-radius:50%;
+  background:#b3966522;
+}
+.mushaf-leaf .ayah-row.bookmarked .ayah-marker{background:var(--paper-ink);color:var(--paper);border-color:var(--paper-line)}
+.surah-nav-btns{margin-top:22px}
+@media(max-width:680px){
+  .mushaf-leaf{padding:30px 22px}
+  .verse-flow{line-height:2.05}
+  .mushaf-leaf .ayah-row{padding-block:.42em}
+  .daily-ayah-text{font-size:clamp(20px,5.2vw,26px);line-height:1.95}
+  .city-value{min-height:40px;font-size:12.5px}
+}
+
+/* ── 7. الحركة: حلقة السبحة تتحرك بسلاسة، واحترام تقليل الحركة ── */
+@property --pct{syntax:'<number>';inherits:false;initial-value:0}
+.tasbih-circle{
+  background:conic-gradient(var(--ac) calc(var(--pct,0) * 1turn),var(--sf2) 0);
+  transition:--pct .3s ease-out,border-color .2s ease,transform .15s ease;
+}
+.tasbih-circle.peak{transform:none;border-color:var(--ac)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .picker-sheet{transform:none!important}
+}
+
+/* تصحيحات ٩.١: وضوح نص آية اليوم فوق الرسم، ومحاذاة بحث المنتقي، وكسر الأسطر */
+.welcome.daily-ayah::before{opacity:.46}
+.picker-search input{text-align:start}
+.verse-flow{text-wrap:pretty}
+.daily-ayah-inner .hero-location{align-self:flex-start}

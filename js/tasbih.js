@@ -19,39 +19,38 @@ function selectTasbihPreset(i) {
   renderTasbihPresets();
 }
 
+function paintTasbihRing() {
+  const circle = document.getElementById("tasbihCircle");
+  if (!circle) return;
+  const pct = TS.total > 0 ? Math.min(1, TS.count / TS.total) : 0;
+  circle.style.setProperty("--pct", pct.toFixed(4));
+}
+
 function tapTasbih() {
   TS.count++;
-  const circle=document.getElementById("tasbihCircle");
-  if (circle) {
-    const pct = TS.total > 0 ? TS.count/TS.total : 0;
-    circle.style.background = `conic-gradient(var(--ac) ${pct*360}deg, var(--sf2) 0deg)`;
-    circle.classList.add("peak");
-    setTimeout(()=>circle.classList.remove("peak"),120);
-  }
-  if(TS.count>=TS.total){
-    TS.count=TS.total;
-    setTimeout(()=>{
-      TS.count=0;
-      selectTasbihPreset((TS.presetIdx+1)%TASBIH_PRESETS.length);
+  const circle = document.getElementById("tasbihCircle");
+  paintTasbihRing();
+  if (circle && typeof HudaMotion !== "undefined") HudaMotion.tasbih(circle);
+  if (TS.count >= TS.total) {
+    TS.count = TS.total;
+    paintTasbihRing();
+    setTimeout(() => {
+      TS.count = 0;
+      selectTasbihPreset((TS.presetIdx + 1) % TASBIH_PRESETS.length);
     }, 600);
   }
   updateTasbihUI();
 }
 
 function resetTasbih() {
-  TS.count=0;
-  const circle=document.getElementById("tasbihCircle");
-  if (circle) circle.style.background="";
+  TS.count = 0;
+  paintTasbihRing();
   updateTasbihUI();
 }
 
 function undoTasbih() {
-  if(TS.count>0){ TS.count--; updateTasbihUI(); }
-  const circle=document.getElementById("tasbihCircle");
-  if (circle) {
-    const pct = TS.total > 0 ? TS.count/TS.total : 0;
-    circle.style.background = TS.count > 0 ? `conic-gradient(var(--ac) ${pct*360}deg, var(--sf2) 0deg)` : "";
-  }
+  if (TS.count > 0) { TS.count--; updateTasbihUI(); }
+  paintTasbihRing();
 }
 
 function nextTasbihPreset() { selectTasbihPreset((TS.presetIdx+1)%TASBIH_PRESETS.length); }
@@ -63,4 +62,5 @@ function updateTasbihUI() {
   if(c) c.textContent = TS.count;
   if(t) t.textContent = "من "+TS.total;
   if(n) n.textContent = TASBIH_PRESETS[TS.presetIdx].ar;
+  paintTasbihRing();
 }

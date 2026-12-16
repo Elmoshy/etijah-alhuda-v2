@@ -25,7 +25,8 @@ function nav(page) {
   if (page === 'adhkar') renderAdhkar();
   if (page === 'calendar') { renderCalendar(); renderCalInner(); }
   if (page === 'tasbih') renderTasbihPresets();
-  if (page === 'settings') { updateSettingsDate(); restoreDSTUI(); restoreAlarmUI(); restoreHijriDisplay(); }
+  if (page === 'settings') { updateSettingsDate(); restoreDSTUI(); restoreAlarmUI(); restoreHijriDisplay(); if (typeof renderAccentPicker === 'function') renderAccentPicker(); }
+  if (page === 'home' && typeof renderDailyAyah === 'function') renderDailyAyah();
   HudaMotion.page(target, direction);
 }
 

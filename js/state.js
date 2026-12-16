@@ -30,6 +30,8 @@ const RADIO = { playing: false, audio: document.getElementById("radioAudio") };
 window.onload = () => {
   document.body.classList.toggle("light", APP.theme === "light");
   document.body.classList.toggle("dark", APP.theme === "dark");
+  if (typeof applyAccent === "function") applyAccent(typeof currentAccent === "function" ? currentAccent() : "emerald", false);
+  if (typeof renderDailyAyah === "function") renderDailyAyah();
   updateDateTime();
   setInterval(updateDateTime, 1000);
   fillCountries();
