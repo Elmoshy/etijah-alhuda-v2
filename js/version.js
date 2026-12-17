@@ -2,4 +2,4 @@
 //  VERSION — نسخة التطبيق الظاهرة في الإعدادات
 //  ارفع الرقم هنا ومع CACHE_VERSION في service-worker.js
 // ════════════════════════════════════════════════════
-const APP_VERSION = "10.3.1";
+const APP_VERSION = "10.3.2";

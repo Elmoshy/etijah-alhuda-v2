@@ -374,6 +374,135 @@ function changeFontSize(delta) {
 // ════════════════════════════════════════════════════
 const LAST_SURAH = 114;
 
+// ════════════════════════════════════════════════════
+//  مدة التلاوة الحقيقية
+//  بعض ملفات التلاوة تحمل في أوّلها ترويسة (Xing/Info) بأرقام
+//  قديمة أو ناقصة، فيُبلّغ المتصفّح عن مدة أقصر من الملف الحقيقي:
+//  الشريط يصل إلى نهايته والتلاوة ما زالت تعمل. لذلك نقيس المدة
+//  من الملف نفسه (حجمه ومعدّل البتّ في إطاراته) ولا نثق بأي رقم
+//  أصغر من ذلك، ثم نثبّتها على النهاية الحقيقية عند ended.
+//  كل ما تعرضه الواجهة — الزمن، العرض، المقبض، والقفز — يقرأ
+//  الرقم الواحد الذي تُعيده audioDuration().
+// ════════════════════════════════════════════════════
+const AUDIO_DUR = { derived: 0, bytes: 0, bitrate: 0, peak: 0, final: 0, probeToken: 0 };
+
+const MP3_BITRATES = {
+  1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],   // MPEG-1 Layer III
+  2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]        // MPEG-2/2.5 Layer III
+};
+const MP3_RATES = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+
+// إطار MP3 صالح عند الموضع i؟ نُعيد معدّل البتّ والعيّنة وطول الإطار
+function mp3Frame(buf, i) {
+  if (i + 4 > buf.length) return null;
+  if (buf[i] !== 0xFF || (buf[i + 1] & 0xE0) !== 0xE0) return null;
+  const version = (buf[i + 1] >> 3) & 3;      // 3 = MPEG-1، 2 = MPEG-2، 0 = MPEG-2.5، 1 محجوز
+  const layer = (buf[i + 1] >> 1) & 3;        // 1 = Layer III
+  if (version === 1 || layer !== 1) return null;
+  const brIdx = (buf[i + 2] >> 4) & 0xF;
+  const srIdx = (buf[i + 2] >> 2) & 3;
+  const pad = (buf[i + 2] >> 1) & 1;
+  if (brIdx === 0 || brIdx === 15 || srIdx === 3) return null;
+  const bitrate = (version === 3 ? MP3_BITRATES[1] : MP3_BITRATES[2])[brIdx];
+  const sampleRate = MP3_RATES[version][srIdx];
+  if (!bitrate || !sampleRate) return null;
+  const samples = version === 3 ? 1152 : 576;
+  return { bitrate, sampleRate, length: Math.floor(samples / 8 * bitrate * 1000 / sampleRate) + pad };
+}
+
+function bytesIndexOf(buf, text) {
+  const n = text.length;
+  for (let i = 0; i + n <= buf.length; i++) {
+    let hit = true;
+    for (let k = 0; k < n; k++) { if (buf[i + k] !== text.charCodeAt(k)) { hit = false; break; } }
+    if (hit) return i;
+  }
+  return -1;
+}
+
+// معدّل بتّ ثابت؟ نقرأ الإطارات الأولى ونتأكّد أنها متساوية (CBR)
+function mp3CbrBitrate(buf, from) {
+  let i = from, first = null, count = 0;
+  while (i < buf.length - 4 && count < 6) {
+    const frame = mp3Frame(buf, i);
+    if (!frame) {
+      if (!count) { i++; continue; }          // ما زلنا في الترويسة/الحشو
+      break;
+    }
+    if (!first) first = frame;
+    else if (frame.bitrate !== first.bitrate || frame.sampleRate !== first.sampleRate) return 0;
+    count++;
+    i += frame.length;
+  }
+  return count >= 4 && first ? first.bitrate : 0;
+}
+
+// نقيس المدة من بايتات الملف: الحجم الكامل من HEAD، ومعدّل البتّ من إطاراته الأولى.
+// يعمل على الشبكة وأيضًا على النسخة المحفوظة (عامل الخدمة يخدم الطلب من الكاش).
+async function probeAudioDuration(url) {
+  if (!url) return;
+  const token = ++AUDIO_DUR.probeToken;
+  try {
+    const [headRes, rangeRes] = await Promise.allSettled([
+      fetch(url, { method: "HEAD", cache: "no-store" }),
+      fetch(url, { headers: { Range: "bytes=0-8191" }, cache: "no-store" })
+    ]);
+    let total = 0;
+    if (headRes.status === "fulfilled" && headRes.value) {
+      total = Number(headRes.value.headers.get("Content-Length")) || 0;
+    }
+    if (!total && rangeRes.status === "fulfilled" && rangeRes.value) {
+      // Content-Range لا يُكشف للـ JS إلا إذا سمحت به الجهة، لكنه موجود أحيانًا
+      total = Number((/\/(\d+)\s*$/.exec(rangeRes.value.headers.get("Content-Range") || "") || [])[1]) || 0;
+    }
+    if (!total && typeof savedAudio === "function") {
+      const saved = savedAudio(AUDIO.surah, AUDIO.reciter);
+      if (saved && saved.bytes) total = saved.bytes;       // دون إنترنت: حجم النسخة المحفوظة
+    }
+    if (token !== AUDIO_DUR.probeToken) return;
+    if (total < 65536) return;                             // حجم غير معقول لسورة كاملة
+    if (rangeRes.status !== "fulfilled" || !rangeRes.value || !rangeRes.value.ok) return;
+    const buf = new Uint8Array(await rangeRes.value.arrayBuffer());
+    if (token !== AUDIO_DUR.probeToken) return;
+    let id3 = 0;
+    if (buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33 && buf.length > 10) {
+      id3 = 10 + (((buf[6] & 0x7f) << 21) | ((buf[7] & 0x7f) << 14) | ((buf[8] & 0x7f) << 7) | (buf[9] & 0x7f));
+    }
+    if (bytesIndexOf(buf, "Xing") >= 0) return;            // معدّل بتّ متغيّر: لا نخمّن من الحجم
+    const bitrate = mp3CbrBitrate(buf, Math.min(id3, buf.length - 1));
+    if (!bitrate) return;
+    AUDIO_DUR.bytes = total;
+    AUDIO_DUR.bitrate = bitrate;
+    AUDIO_DUR.derived = (total * 8) / (bitrate * 1000);
+    paintAudio();
+  } catch (e) { }
+}
+
+function resetAudioDuration() {
+  AUDIO_DUR.derived = 0;
+  AUDIO_DUR.bytes = 0;
+  AUDIO_DUR.bitrate = 0;
+  AUDIO_DUR.peak = 0;
+  AUDIO_DUR.final = 0;
+  AUDIO_DUR.probeToken++;
+}
+
+// ما يعلنه المتصفّح؛ Infinity أو NaN قبل استقرار البيانات الوصفية ليست مدة
+function audioReportedDuration() {
+  const a = AUDIO.audio;
+  const d = a && a.duration;
+  return (typeof d === "number" && isFinite(d) && d > 0) ? d : 0;
+}
+
+// المدة الواحدة التي تستخدمها الواجهة كلها
+function audioDuration() {
+  if (AUDIO_DUR.final > 0) return AUDIO_DUR.final;
+  let d = audioReportedDuration();
+  if (AUDIO_DUR.derived > 0 && AUDIO_DUR.derived > d * 1.02) d = AUDIO_DUR.derived;  // المتصفّح يبلّغ أقل من الحقيقة
+  if (AUDIO_DUR.peak > d) d = AUDIO_DUR.peak;                                        // التلاوة تجاوزت الرقم المُعلن
+  return (isFinite(d) && d > 0) ? d : 0;
+}
+
 function audioEl() {
   if (!AUDIO.audio) {
     const a = new Audio();
@@ -454,8 +583,10 @@ function paintAudio() {
     return;
   }
 
-  const known = a && isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
   const now = a ? (a.currentTime || 0) : 0;
+  // أمان: لو تجاوز التشغيل الرقم المُعلن (ترويسة ناقصة) نرفع الإجمالي بدل أن يبقى الشريط ممتلئًا
+  if (a && !AUDIO_DUR.final && !AUDIO.durationFix && a.readyState >= 2 && isFinite(now) && now > AUDIO_DUR.peak) AUDIO_DUR.peak = now;
+  const known = audioDuration();
   const hasSrc = !!(a && a.currentSrc);
   const atEnd = !!(a && a.ended && known);
   const shownNow = atEnd ? known : now;           // عند النهاية يبقى المؤشّر على الطول الكامل
@@ -612,9 +743,11 @@ function playAudioSurah(n, opts) {
   if (card) card.style.setProperty("--seek-pct", "0%");
   if (icon) icon.className = shouldPlay ? "fa-solid fa-pause" : "fa-solid fa-play";
 
+  resetAudioDuration();
   a.pause();
   a.src = audioUrlFor(n);
   a.load();
+  probeAudioDuration(a.src);
   startLoadWatch(n);
 
   if (shouldPlay) {
@@ -651,6 +784,8 @@ function playAudioSurah(n, opts) {
 function onAudioEnded() {
   const a = AUDIO.audio;
   const n = AUDIO.surah || 0;
+  // النهاية الحقيقية للتلاوة: نثبّت الإجمالي على آخر موضع فعلي
+  if (a && isFinite(a.currentTime) && a.currentTime > 0) AUDIO_DUR.final = a.currentTime;
   AUDIO.playing = false;
   AUDIO.pausedByUser = false;
   clearTimeout(AUDIO.nextTimer);
@@ -700,9 +835,10 @@ function seekAudioInput(v) {
   AUDIO.dragging = true;
   const cur = document.getElementById("pCurTime");
   if (cur) cur.textContent = fmtClock(Number(v));
-  if (a && isFinite(a.duration) && a.duration > 0) {
+  const total = audioDuration();
+  if (a && total) {
     const card = document.getElementById("audioPlayerCard");
-    if (card) card.style.setProperty("--seek-pct", ((Number(v) / a.duration) * 100).toFixed(2) + "%");
+    if (card) card.style.setProperty("--seek-pct", ((Number(v) / total) * 100).toFixed(2) + "%");
   }
 }
 
@@ -711,8 +847,9 @@ function seekAudioCommit(v) {
   const a = audioEl();
   const target = Number(v);
   AUDIO.dragging = false;
-  if (!isFinite(a.duration) || a.duration <= 0) { paintAudio(); return; }
-  const clamped = Math.max(0, Math.min(target, a.duration - 0.25));
+  const total = audioDuration();
+  if (!total || a.readyState < 1) { paintAudio(); return; }
+  const clamped = Math.max(0, Math.min(target, total - 0.25));
   const wasPlaying = !a.paused && !a.ended;
   try {
     a.currentTime = clamped;
@@ -725,8 +862,9 @@ function seekAudioCommit(v) {
 // توافق مع النداء القديم (نسبة مئوية)
 function seekAudio(v) {
   const a = AUDIO.audio;
-  if (!a || !isFinite(a.duration) || a.duration <= 0) return;
-  a.currentTime = (Number(v) / 100) * a.duration;
+  const total = audioDuration();
+  if (!a || !total) return;
+  a.currentTime = (Number(v) / 100) * total;
   paintAudio();
 }
 

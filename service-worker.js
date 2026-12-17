@@ -1,7 +1,7 @@
 // Deploy the same-origin app shell as one unit. Prayer lookups and streams remain online services.
 const ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = `etijah:${ROOT.pathname}:`;
-const CACHE = CACHE_PREFIX + '10.3.1';
+const CACHE = CACHE_PREFIX + '10.3.2';
 const AUDIO_CACHE = 'huda-audio-v1';
 const SHELL = [
   'index.html', 'style.css', 'atelier.css', 'palette.css', 'theme.css', 'icon.png', 'manifest.json',

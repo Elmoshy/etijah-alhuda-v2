@@ -628,4 +628,4 @@ body.booting { overflow: hidden; }
   font-size: 11px;
   color: var(--tx3);
 }
-.audio-item { grid-template-columns: 42px minmax(0, 1fr) 22px 18px; }
+.audio-item { grid-template-columns: 42px minmax(0, 1fr) 42px auto; }
