@@ -28,11 +28,13 @@ function resetPrayerOffsets() {
   if (typeof fetchPrayers === 'function') fetchPrayers();
 }
 
+const prOffDigits = new Intl.NumberFormat("ar-EG", { useGrouping: false });
+
 function updatePrOffUI() {
   const off = JSON.parse(localStorage.getItem("prayer_offsets") || '{"fajr":0,"sunrise":0,"dhuhr":0,"asr":0,"maghrib":0,"isha":0}');
   Object.keys(off).forEach(k => {
     const el = document.getElementById("off-" + k);
-    if (el) el.textContent = (off[k] > 0 ? "+" : "") + off[k];
+    if (el) el.textContent = (off[k] > 0 ? "+" : "") + prOffDigits.format(off[k]);
   });
 }
 

@@ -629,3 +629,1053 @@ body.booting { overflow: hidden; }
   color: var(--tx3);
 }
 .audio-item { grid-template-columns: 42px minmax(0, 1fr) 42px auto; }
+
+/* ═══════════════════════════════════════════════════════════════
+   12.0 — مراجعة التصميم
+   مقياس خط واحد، إيقاع مسافات واحد، حالات لمس وتركيز واضحة،
+   وترويسات أقسام موحّدة. كل لون من متغيّرات لوحة لون التمييز.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── ١. رموز: مقياس خط وإيقاع مسافات ── */
+body {
+  --t-micro: 11px;
+  /* أصغر نص مسموح في التطبيق */
+  --t-meta: 12.5px;
+  /* سطر ثانوي */
+  --t-body: 14px;
+  --t-title: 16px;
+  --t-h2: 20px;
+  --t-h1: clamp(23px, 6.2vw, 29px);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --ease: cubic-bezier(.22, .85, .24, 1);
+  --ease-press: cubic-bezier(.2, 0, 0, 1);
+  line-height: 1.7;
+}
+
+/* ── ٢. الشريط العلوي ── */
+.t-sub {
+  font-size: var(--t-micro);
+  line-height: 1.5;
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+}
+
+/* موجة الراديو تُقصّ داخل الزر بدل أن تتسرّب خارجه */
+.radio-fab-btn {
+  overflow: hidden !important;
+}
+
+.radio-fab-btn #radioFabIcon {
+  transition: color .25s var(--ease), transform .25s var(--ease);
+}
+
+/* ── ٣. الشريط السفلي: سبعة أقسام، وأصغر نص مقروء ── */
+.bnav {
+  padding: 6px 5px max(6px, env(safe-area-inset-bottom));
+}
+
+.ni {
+  min-height: 44px;
+  gap: 4px;
+  padding-block: 4px;
+  transition: background-color .18s var(--ease), color .18s var(--ease);
+}
+
+.ni i {
+  font-size: 17px;
+}
+
+.ni-lbl {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.ni:active {
+  transform: none;
+  filter: none;
+  background: var(--sf3);
+}
+
+@media (max-width:370px) {
+  .ni-lbl {
+    font-size: 10px;
+  }
+
+  .ni i {
+    font-size: 16px;
+  }
+
+  .ni {
+    gap: 3px;
+  }
+}
+
+/* ── ٤. ترويسة القسم: شكل واحد في كل الشاشات ──
+   البطل الأخضر في الرئيسية يبقى الكتلة الملوّنة الوحيدة،
+   فتبقى الترويسة هادئة وتعمل كعنوان تنقّل لا كبطاقة إعلان. */
+.chapter-heading {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--r2);
+  padding: 14px 16px;
+  gap: 12px;
+  margin: 0 0 var(--sp-3);
+}
+
+.chapter-heading h1 {
+  font-size: var(--t-h1);
+  line-height: 1.34;
+  font-weight: 820;
+  margin: 0 0 3px;
+  letter-spacing: 0;
+}
+
+.chapter-heading .eyebrow {
+  font-size: var(--t-micro);
+  margin-bottom: 3px;
+}
+
+.chapter-heading p:not(.eyebrow) {
+  font-size: var(--t-meta);
+  line-height: 1.7;
+  color: var(--tx3);
+}
+
+.chapter-heading>i {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 13px;
+  background: var(--ac4);
+  color: var(--ac3);
+  font-size: 18px;
+}
+
+/* ترويسة المصحف كانت خضراء وحدها بين الشاشات */
+.quran-heading {
+  background: var(--sf);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+}
+
+.quran-heading p:not(.eyebrow) {
+  color: var(--tx3);
+}
+
+.quran-heading .eyebrow {
+  color: var(--ac);
+}
+
+.quran-heading>i {
+  background: var(--ac4);
+  color: var(--ac3);
+}
+
+/* ── ٥. الرئيسية: البطل ──
+   طبقة زخرفة واحدة بدل ثلاث، وستارة خفيفة تحت النص. */
+.welcome.daily-ayah {
+  min-height: 0;
+}
+
+.welcome::before {
+  background: linear-gradient(180deg, var(--hero1) 0%, color-mix(in srgb, var(--hero1) 84%, transparent) 100%);
+  opacity: 1;
+}
+
+.hero-art {
+  inset: auto auto -3% -6%;
+  width: 68%;
+  height: auto;
+  max-height: 82%;
+  opacity: .3;
+}
+
+.welcome.daily-ayah::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--hero2) 55%, transparent) 0%, transparent 34%, color-mix(in srgb, var(--hero2) 62%, transparent) 100%);
+}
+
+.welcome-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.daily-ayah-inner {
+  align-items: stretch;
+  gap: 14px;
+  padding: 18px;
+}
+
+.daily-ayah-inner .welcome-copy {
+  width: 100%;
+}
+
+.daily-ayah-text {
+  width: 100%;
+  margin: 0 0 10px;
+  padding-inline-start: 14px;
+  font: 400 clamp(20px, 5.4vw, 27px)/1.92 var(--qf);
+  color: var(--hero-ink);
+  text-align: start;
+  border-inline-start: 2px solid var(--hero-gold);
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--hero2) 60%, transparent);
+}
+
+.daily-ayah-ref {
+  margin: 0 0 12px;
+  padding-inline-start: 16px;
+  font: 700 var(--t-meta)/1.6 var(--ff);
+  color: var(--hero-gold);
+  letter-spacing: 0;
+}
+
+.daily-ayah-inner .hero-date-row {
+  font-size: var(--t-meta);
+  color: var(--hero-ink2);
+  gap: 7px;
+  margin: 0 0 12px;
+}
+
+.hero-location {
+  font-size: var(--t-micro);
+  padding: 6px 12px;
+}
+
+/* بطاقة الساعة/العدّاد: سطح صلب يفصلها عن الزخرفة في الوضعين */
+.home-status {
+  background: color-mix(in srgb, var(--hero-chip) 88%, var(--hero2));
+  border: 1px solid color-mix(in srgb, var(--hero-line) 62%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--hero2) 55%, transparent);
+  backdrop-filter: none;
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.home-status .countdown-timer,
+.home-status #heroTime {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+}
+
+.home-status small {
+  font-size: var(--t-micro);
+  line-height: 1.5;
+  color: var(--hero-ink2);
+  opacity: .82;
+}
+
+.home-status div>span {
+  font-size: var(--t-micro);
+  color: var(--hero-ink2);
+  opacity: .82;
+}
+
+/* ── ٦. لوحة المواقيت ── */
+.today-panel {
+  padding: clamp(14px, 3.4vw, 20px);
+}
+
+.section-top {
+  margin-bottom: var(--sp-3);
+}
+
+.section-top h2 {
+  font-size: var(--t-h2);
+  line-height: 1.3;
+}
+
+.section-top .eyebrow {
+  font-size: var(--t-micro);
+  margin-bottom: 3px;
+}
+
+.city-label {
+  font-size: var(--t-micro);
+}
+
+.value-btn,
+.city-value {
+  min-height: 42px;
+  justify-content: flex-start;
+  text-align: start;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.city-value {
+  font-size: 13px;
+}
+
+/* حالة فارغة: الأيقونة في البداية، والنصّ لا ينتهي بكلمة وحيدة */
+.prayer-empty,
+.loader,
+.error-msg {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  min-height: 0;
+  border-radius: var(--r);
+}
+
+.prayer-empty i {
+  order: -1;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  font-size: 13px;
+}
+
+.prayer-empty strong {
+  font-size: var(--t-body);
+  line-height: 1.6;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.prayer-empty p {
+  font-size: var(--t-meta);
+  line-height: 1.75;
+  text-wrap: pretty;
+  max-width: 34ch;
+}
+
+.prayer-card {
+  padding: 10px 6px 9px;
+}
+
+.prayer-name {
+  font-size: var(--t-micro);
+}
+
+.next-badge {
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+/* ── ٧. صفوف سريعة: بطاقة واحدة بدل بلاطتين معلّقتين ── */
+.quick-panel {
+  margin-top: var(--sp-4);
+  padding: clamp(14px, 3.4vw, 20px);
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--r2);
+}
+
+.quick-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.quick-tile {
+  min-height: 62px;
+  grid-template-columns: 36px minmax(0, 1fr) 14px;
+  gap: 12px;
+  padding: 10px 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--bd);
+}
+
+.quick-tile:last-child {
+  border-bottom: 0;
+}
+
+.quick-tile i:first-child {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--ac4);
+  color: var(--ac3);
+  font-size: 14px;
+}
+
+.quick-tile strong {
+  font-size: var(--t-body);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.quick-tile small {
+  font-size: var(--t-meta);
+  line-height: 1.6;
+  color: var(--tx3);
+}
+
+.quick-tile i:last-child {
+  display: block;
+  color: var(--ac);
+  font-size: 12px;
+  opacity: .55;
+}
+
+.quick-tile:hover {
+  background: var(--sf2);
+}
+
+.quick-tile:active {
+  transform: none;
+  filter: none;
+  background: var(--sf3);
+}
+
+/* ── ٨. المصحف: قائمة واحدة متّصلة، والصفوف ما زالت على محور الصفحة ── */
+#qListArea {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--r2);
+  overflow: hidden;
+}
+
+.mushaf-info {
+  font-size: var(--t-micro);
+  color: var(--tx3);
+  padding: 10px 14px 0;
+  text-align: start;
+  background: transparent;
+}
+
+#qListArea .surah-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--bd);
+  padding: 10px 14px;
+  min-height: 0;
+  column-gap: 12px;
+  transition: background-color .15s var(--ease);
+}
+
+#qListArea .surah-card:last-child {
+  border-bottom: 0;
+}
+
+.surah-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  color: var(--ac);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.surah-name {
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+
+.surah-meta {
+  font-size: var(--t-meta);
+  line-height: 1.6;
+  color: var(--tx3);
+  margin-top: 0;
+}
+
+.surah-arrow {
+  width: 34px;
+}
+
+.surah-arrow svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--ac);
+  opacity: .5;
+}
+
+/* ── ٩. تبويبات المصحف: هدف لمس ٤٤ بكسل ── */
+.tab-row {
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: var(--sp-3);
+}
+
+.tab {
+  min-height: 44px;
+  font-size: 12.5px;
+  gap: 6px;
+  transition: background-color .18s var(--ease), color .18s var(--ease);
+}
+
+.tab i {
+  font-size: 13px;
+  opacity: .8;
+}
+
+.tab.active i {
+  opacity: 1;
+}
+
+.tab:active {
+  transform: none;
+  filter: none;
+}
+
+/* ── ١٠. المشغّل ── */
+.player-btn {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--bd);
+  transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+}
+
+.player-btn svg {
+  fill: var(--tx2);
+  transition: fill .18s var(--ease);
+}
+
+.player-btn.player-main {
+  width: 60px;
+  height: 60px;
+  color: var(--on-ac);
+  border-color: var(--ac);
+  /* كان ظلًّا ذهبيًّا من لوحة قديمة */
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ac) 34%, transparent);
+}
+
+.player-btn.player-main:active {
+  transform: scale(.94);
+}
+
+.player-btn.player-main svg {
+  fill: var(--on-ac);
+}
+
+.audio-player {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  box-shadow: none;
+  padding: 16px;
+}
+
+.player-reciter {
+  font-size: var(--t-micro);
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.player-surah {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
+.player-progress {
+  --track-h: 8px;
+  margin-top: 12px;
+  gap: 2px;
+}
+
+.player-progress input[type="range"] {
+  height: 40px;
+}
+
+.player-progress input[type="range"]::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--sf);
+  margin-top: calc((var(--track-h) - 16px) / 2);
+}
+
+.player-times {
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--tx3);
+}
+
+/* قائمة القرّاء والسور: صف واحد متّصل، وعلامة اختيار واحدة */
+.reciters-list,
+.audio-list {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--r2);
+  overflow: hidden;
+}
+
+.reciter-row {
+  min-height: 58px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--bd);
+  transition: background-color .15s var(--ease);
+}
+
+.reciter-row:last-child {
+  border-bottom: 0;
+}
+
+.reciter-num {
+  background: transparent;
+  border: 0;
+  color: var(--tx3);
+}
+
+.reciter-row.selected .reciter-num {
+  background: transparent;
+  color: var(--ac);
+}
+
+.reciter-check {
+  opacity: 0;
+  transition: opacity .15s var(--ease);
+}
+
+.reciter-row.selected .reciter-check {
+  opacity: 1;
+}
+
+.audio-item {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--bd);
+  padding: 10px 14px;
+  min-height: 62px;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  transition: background-color .15s var(--ease);
+}
+
+.audio-item:last-child {
+  border-bottom: 0;
+}
+
+.audio-n {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-name {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.audio-section-title {
+  font-size: var(--t-micro) !important;
+  letter-spacing: 0;
+  padding-block: 14px 8px !important;
+}
+
+/* ── ١١. الأذكار: نفس هندسة صفّ المصحف ── */
+.adhkar-cat-hdr {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.adhkar-cat-left {
+  display: contents;
+}
+
+.adhkar-cat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--ac4);
+  color: var(--ac3);
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.adhkar-cat-title {
+  font-size: var(--t-title);
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.adhkar-cat-count {
+  font-size: var(--t-meta);
+  line-height: 1.6;
+  color: var(--tx3);
+}
+
+.toggle-arrow {
+  width: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--ac);
+  opacity: .55;
+  font-size: 11px;
+  transition: transform .2s var(--ease), opacity .2s var(--ease);
+}
+
+.adhkar-cat-hdr:active {
+  transform: none;
+  filter: none;
+  background: var(--sf2);
+}
+
+/* ── ١٢. الإعدادات: أهداف لمس وأزرار خطوة حقيقية ── */
+.off-item {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  justify-items: center;
+  padding: 10px 8px;
+  border-radius: var(--r);
+  font-size: var(--t-meta);
+  font-weight: 700;
+  color: var(--tx2);
+}
+
+.off-ctrls {
+  gap: 6px;
+}
+
+.off-ctrls button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--bd);
+  background: var(--sf);
+  color: var(--ac);
+  font-size: 18px;
+  line-height: 1;
+  transition: background-color .15s var(--ease), border-color .15s var(--ease);
+}
+
+.off-ctrls button:active {
+  background: var(--ac4);
+  transform: scale(.94);
+}
+
+.off-ctrls span {
+  min-width: 30px;
+  font-size: var(--t-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--ac);
+}
+
+.btn-reset-off {
+  min-height: 40px;
+  font-size: var(--t-meta);
+  font-weight: 700;
+  color: var(--tx2);
+  border: 1px solid var(--bd);
+  background: transparent;
+}
+
+.btn-reset-off:hover {
+  color: var(--ac);
+  border-color: var(--ac);
+}
+
+.hijri-adj-btn {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-width: 1px;
+  font-size: 20px;
+}
+
+.hijri-card-date {
+  font-size: clamp(19px, 5.4vw, 24px);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.hijri-card-greg {
+  text-align: center;
+}
+
+.hijri-adj-note {
+  font-size: var(--t-meta);
+}
+
+.hijri-reset-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--bd);
+  background: transparent;
+  color: var(--tx2);
+  font-size: var(--t-micro);
+  font-weight: 700;
+}
+
+.hijri-reset-btn:hover {
+  color: var(--ac);
+  border-color: var(--ac);
+}
+
+/* لون التمييز: شبكة متساوية بدل التفاف غير منتظم */
+.accent-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.accent-swatch {
+  justify-content: flex-start;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: var(--t-micro);
+  border-radius: 11px;
+  transition: border-color .18s var(--ease), background-color .18s var(--ease);
+}
+
+.accent-swatch.selected {
+  box-shadow: none;
+  border-color: var(--swatch);
+  background: color-mix(in srgb, var(--swatch) 14%, var(--sf));
+}
+
+.accent-swatch.selected .accent-dot {
+  box-shadow: inset 0 0 0 1px #00000026, 0 0 0 2px var(--sf), 0 0 0 4px var(--swatch);
+}
+
+.accent-head small {
+  font-size: var(--t-micro);
+}
+
+/* ── ١٣. الحركة: خصائص محدّدة بدل all، وتوقيت أقصر ── */
+.audio-item,
+.reciter-row,
+.tab,
+.ni,
+.quick-tile,
+.surah-card {
+  transition-property: background-color, color, border-color, opacity;
+  transition-duration: .16s;
+  transition-timing-function: var(--ease);
+}
+
+:where(button, .ni, .tab, .card, .audio-item, .reciter-card, .picker-item,
+  .chip, .icon-btn, .player-btn, .city-value, .sel, .btn-find-qibla):active {
+  transition-duration: .09s;
+  transition-timing-function: var(--ease-press);
+}
+
+.surah-card:active,
+.audio-item:active,
+.quick-tile:active {
+  transform: none;
+}
+
+/* ── ١٤. التركيز: حلقة للمفاتيح فقط، ولا تُلغى بعد اللمس ── */
+html.touch-ui :focus-visible,
+html.touch-ui button:focus-visible,
+html.touch-ui a:focus-visible,
+html.touch-ui input:focus-visible,
+html.touch-ui summary:focus-visible {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 3px;
+}
+
+@media (max-width:680px) {
+  .main {
+    padding: calc(var(--top) + 12px) 13px calc(var(--bot) + 18px);
+  }
+
+  .today-panel,
+  .quick-panel {
+    margin-top: var(--sp-3);
+  }
+
+  .quick-tile {
+    grid-template-columns: 34px minmax(0, 1fr) 14px;
+    gap: 10px;
+  }
+
+  .quick-tile i:first-child {
+    width: 34px;
+    height: 34px;
+  }
+
+  .quick-tile i:last-child {
+    display: block;
+  }
+
+  .prayer-grid {
+    gap: 6px;
+  }
+
+  .accent-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width:370px) {
+  .off-ctrls button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .off-ctrls span {
+    min-width: 24px;
+  }
+}
+
+/* ── ١٥. عناصر مساعدة ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.adhkar-cat-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.adhkar-cat-title,
+.adhkar-cat-count {
+  display: block;
+}
+
+.audio-play-icon {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--ac);
+  opacity: .7;
+}
+
+.audio-item.now-playing .audio-play-icon {
+  opacity: 1;
+}
+
+.toggle-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* ── ١٦. تصحيحات المراجعة الثانية ── */
+
+/* بطاقة الأذكار: السطح كان على الترويسة وحدها، فأصبح الصف عائمًا بعد تحويلها لزر */
+.adhkar-cat {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--r2);
+  margin-bottom: var(--sp-2);
+}
+
+.adhkar-cat-hdr {
+  border-radius: var(--r2);
+}
+
+.adhkar-cat-text {
+  text-align: center;
+  align-items: center;
+}
+
+/* صفوف المصحف والأذكار والشيوخ: نفس الهندسة، والاسم في وسط الصف */
+.audio-name {
+  text-align: center;
+}
+
+/* زخرفة البطل: نسيج خفيف بدل رسم يقف أمام النص */
+.hero-art {
+  inset: auto 0 -4% 0;
+  width: 100%;
+  height: auto;
+  opacity: .17;
+}
+
+.welcome.daily-ayah::after {
+  background: linear-gradient(180deg,
+      color-mix(in srgb, var(--hero2) 42%, transparent) 0%,
+      transparent 40%,
+      color-mix(in srgb, var(--hero2) 50%, transparent) 100%);
+}
+
+/* عنوان قائمة السور: رأس للقائمة لا سطر تائه */
+#qListArea .mushaf-info {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--bd);
+  color: var(--tx3);
+}
+
+.surah-arrow svg {
+  opacity: .62;
+}
+
+/* الترويسة: لا كلمة وحيدة في آخر السطر */
+.chapter-heading p:not(.eyebrow) {
+  text-wrap: pretty;
+}
+
+/* التاريخ الهجري: لا ينكسر عليه «هـ» وحده */
+.hijri-adj-row {
+  justify-content: center;
+  gap: 10px;
+}
+
+.hijri-card-date {
+  font-size: clamp(17px, 4.9vw, 21px);
+  text-wrap: balance;
+}
+
+/* فواصل الأقسام في المشغّل أقرب إلى قائمتها */
+.reciters-section {
+  padding: 0;
+}
+
+.audio-section-title {
+  padding-block: 14px 6px !important;
+}
+
+/* ترويسة الأذكار وصفها */
+.adhkar-cat:last-child {
+  margin-bottom: 0;
+}
+
+/* ── ١٨. الزخرفة: الستارة كانت تخفي الرسم ── */
+.welcome.daily-ayah::after {
+  background: linear-gradient(180deg,
+      color-mix(in srgb, var(--hero2) 30%, transparent) 0%,
+      transparent 38%,
+      color-mix(in srgb, var(--hero2) 34%, transparent) 100%);
+}
+
+.hero-art {
+  opacity: .45;
+}
+
+/* صفوف «ابدأ من هنا» بنفس هندسة صفوف المصحف والأذكار */
+.quick-tile > span:not([class]) {
+  text-align: center;
+}
+
+.quick-tile {
+  grid-template-columns: 36px minmax(0, 1fr) 14px;
+}

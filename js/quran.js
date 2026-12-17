@@ -1,3 +1,4 @@
+const quranDigits = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 let qtMode = "mushaf";
 
 function initQuranPage() {
@@ -44,18 +45,18 @@ function jumpToLastBookmark() {
   }
 }
 function renderSurahList(wrap) {
-  wrap.innerHTML = `<div class="mushaf-info">114 سورة</div>` +
+  wrap.innerHTML = `<div class="mushaf-info">${quranDigits.format(SURAHS.length)} سورة</div>` +
     SURAHS.map(s => `
       <button type="button" class="surah-card" onclick="loadSurah(${s.n})">
-        <div class="surah-num">${s.n}</div>
+        <div class="surah-num">${quranDigits.format(s.n)}</div>
         <div class="surah-info">
           <div class="surah-name">${s.ar}</div>
-          <div class="surah-meta">${s.type} · ${s.ayahs} آية</div>
+          <div class="surah-meta">${s.type} · ${quranDigits.format(s.ayahs)} آية</div>
         </div>
         <div class="surah-arrow"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></div>
       </button>`).join("");
 }
-const quranDigits = new Intl.NumberFormat('ar-EG', { useGrouping: false });
+
 function renderPageList(wrap) {
   wrap.innerHTML = `<div class="page-finder">
     <div><h2>افتح صفحة من المصحف</h2><p>اكتب رقم الصفحة من ١ إلى ٦٠٤، أو تصفّح الفهرس.</p></div>
@@ -669,18 +670,18 @@ function renderAudioUI() {
       <div class="audio-section-title" style="font-size:12px;font-weight:800;color:var(--ac);margin-bottom:8px;padding:0">القرّاء</div>
       <div class="reciters-list">${RECITERS.map((r, i) => `
         <button type="button" class="reciter-row anim-item ${r.id === selR ? 'selected' : ''}" style="animation-delay:${(i % 10) * 0.03}s" onclick="selectReciter('${r.id}')" aria-pressed="${r.id === selR}">
-          <span class="reciter-num"><i class="fa-solid fa-microphone-lines"></i></span>
+          <span class="reciter-num"><i class="fa-solid fa-headphones"></i></span>
           <span class="reciter-name">${r.name}</span>
           <span class="reciter-check"><i class="fa-solid fa-check"></i></span>
         </button>`).join("")}</div>
     </div>
     <div class="audio-section-title" style="font-size:12px;font-weight:800;color:var(--ac);padding:8px 14px 6px">السور</div>
     <div class="audio-list">${SURAHS.map((s, i) => `
-      <div class="audio-item anim-item ${AUDIO.surah === s.n ? 'now-playing' : ''}" style="animation-delay:${(i % 20) * 0.03}s" id="as-${s.n}" onclick="playAudioSurah(${s.n})">
-        <div class="audio-n">${s.n}</div>
-        <div class="audio-name">${s.ar}</div>
-        <div class="audio-play-icon"><i class="fa-solid fa-play"></i></div>
-      </div>`).join("")}</div>`;
+      <button type="button" class="audio-item anim-item ${AUDIO.surah === s.n ? 'now-playing' : ''}" style="animation-delay:${(i % 20) * 0.03}s" id="as-${s.n}" onclick="playAudioSurah(${s.n})">
+        <span class="audio-n">${quranDigits.format(s.n)}</span>
+        <span class="audio-name">${s.ar}</span>
+        <span class="audio-play-icon"><i class="fa-solid fa-play"></i></span>
+      </button>`).join("")}</div>`;
   paintAudio();
   markNowPlaying();
 }

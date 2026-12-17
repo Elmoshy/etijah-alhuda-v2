@@ -167,6 +167,7 @@
 
     <!-- ══ الرئيسية ══ -->
     <div class="page active" id="page-home">
+      <h1 class="sr-only">اتجاه الهدى — مواقيت الصلاة والقرآن الكريم والأذكار</h1>
       <section class="welcome daily-ayah" aria-labelledby="dailyAyahLabel">
         <svg class="hero-art" viewBox="0 0 560 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
           <defs>
@@ -374,9 +375,7 @@
           </div>
           <div class="hijri-adj-note" style="display:flex;align-items:center;justify-content:center;gap:8px">
             <span>تعديل التاريخ الهجري</span>
-            <button onclick="resetHijriOffset()"
-              style="font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid var(--ac);color:var(--ac);background:transparent;cursor:pointer">إعادة
-              ضبط</button>
+            <button type="button" class="hijri-reset-btn" onclick="resetHijriOffset()">إعادة ضبط</button>
           </div>
         </div>
 

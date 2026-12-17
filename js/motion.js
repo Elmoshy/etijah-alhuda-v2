@@ -36,19 +36,19 @@ const HudaMotion = (() => {
   return {
     // انتقال الشاشات: انزلاق أفقي خفيف مع تلاشي، ٣٠٠ مللي
     page: (el, direction = 0) => run([el], {
-      opacity: [.55, 1],
-      translateX: [direction * 22, 0],
-      translateY: [direction ? 0 : 10, 0],
-      duration: 320,
+      opacity: [.6, 1],
+      translateX: [direction * 16, 0],
+      translateY: [direction ? 0 : 8, 0],
+      duration: 260,
       easing: 'easeOutQuart'
     }),
 
     // آية اليوم تصل بهدوء: سطر العنوان، النص، المرجع، ثم التاريخ
     daily: el => run(children(el, '.eyebrow, .daily-ayah-text, .daily-ayah-ref, .hero-date-row, .hero-location, .home-status'), {
       opacity: [0, 1],
-      translateY: [14, 0],
-      delay: (_, i) => 60 + i * 70,
-      duration: 720,
+      translateY: [10, 0],
+      delay: (_, i) => 40 + i * 50,
+      duration: 480,
       easing: 'easeOutQuart'
     }),
 
